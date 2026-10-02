@@ -1,0 +1,4 @@
+method,n,mae,rmse
+ORACLE: perfect foreknowledge of the national signal,1246,307.1,405.1
+district long-run mean (also uses future information),1246,435.1,568.7
+OUR FORECAST (no future information),1246,305.1,420.6

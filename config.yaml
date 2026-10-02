@@ -1,0 +1,108 @@
+# PaddyPredict — single source of truth for all pipeline settings.
+# Nothing in src/ should hard-code a value that belongs here.
+
+project:
+  name: PaddyPredict
+  target: yield_kg_ha
+  grain: [district, year, season]
+  random_seed: 42
+
+paths:
+  raw_dcs: data/raw/dcs
+  raw_power: data/raw/power
+  raw_chirps: data/raw/chirps
+  raw_enso: data/raw/enso
+  external: data/external
+  interim: data/interim
+  processed: data/processed
+  models: models
+  figures: reports/figures
+  tables: reports/tables
+
+# Modelling period.
+# DCS paddy yield starts 1979, but NASA POWER daily data starts 1981-01-01,
+# and lag features consume one further season. Hence 1982.
+period:
+  first_year: 1982
+  last_year: 2026      # extended so seasons whose cut-off has passed can be forecast live
+  dcs_first_year: 1979      # for reference / coverage reporting only
+  power_first_date: "1981-01-01"
+
+# Sri Lankan agricultural calendar.
+# ASSUMPTION - documented in the report. Maha spans a year boundary; a Maha row
+# labelled year Y means the Y/Y+1 Maha season.
+seasons:
+  Maha:
+    start: {month: 10, day: 1, year_offset: 0}
+    end:   {month: 3,  day: 31, year_offset: 1}
+    midseason_cutoff: {month: 12, day: 31, year_offset: 0}
+  Yala:
+    start: {month: 4, day: 1, year_offset: 0}
+    end:   {month: 9, day: 30, year_offset: 0}
+    midseason_cutoff: {month: 7, day: 31, year_offset: 0}
+
+# NASA POWER daily point API.
+power_api:
+  base_url: https://power.larc.nasa.gov/api/temporal/daily/point
+  community: AG
+  format: CSV
+  parameters:
+    - PRECTOTCORR        # corrected precipitation, mm/day
+    - T2M                # temperature at 2m, degC
+    - T2M_MAX            # max temperature at 2m, degC
+    - T2M_MIN            # min temperature at 2m, degC
+    - RH2M               # relative humidity at 2m, %
+    # Soil wetness, added after reviewing Munasinghe et al. (2024), which uses
+    # profile soil moisture as a predictor. Fraction of saturation, 0-1.
+    - GWETPROF           # profile soil wetness
+    - GWETROOT           # root-zone soil wetness
+    - GWETTOP            # surface soil wetness
+  request_timeout_s: 120
+  retries: 4
+  sleep_between_requests_s: 2
+
+# Time-based split, finalised 2026-09-14 after EDA (see docs/DECISIONS.md D-09).
+#
+# The test window was moved OFF 2021-2025. Sri Lanka banned agrochemical imports
+# in April 2021 and yield fell 36% in the 2021/22 Maha season, recovering only
+# partially by 2025. Every year of the original test window is shock-affected,
+# and no model trained on earlier data can anticipate a policy discontinuity -
+# evaluating there would have measured the fertiliser ban rather than the model.
+#
+# The shock years are not discarded. They are held out as a separate stress test
+# that asks a different and explicitly stated question: how do these models
+# behave under a structural break they could not have seen coming?
+split:
+  train: {start: 1982, end: 2012}
+  validation: {start: 2013, end: 2016}
+  test: {start: 2017, end: 2020}
+  stress_test: {start: 2021, end: 2025}   # reported separately, never used for selection
+
+# Feature groups. Scenario feature sets are assembled from these groups ONLY
+# after the user has chosen which scenario(s) to build - see docs/DECISIONS.md.
+feature_groups:
+  lagged_agriculture:
+    - prev_yield
+    - prev_production
+    - prev_harvested_area
+    - prev_sown_area
+    - yield_ma3
+  weather:
+    - rain_total
+    - temp_avg
+    - temp_max
+    - temp_min
+    - humidity_avg
+  static_context:
+    - district
+    - season
+    - year
+    - climate_zone
+    - major_irrigation_share
+  current_season_agriculture:   # Scenario B only - leaks in a Scenario A framing
+    - sown_area
+    - harvested_area
+
+evaluation:
+  metrics: [mae, rmse, r2, mape]
+  baseline: persistence_prev_same_season

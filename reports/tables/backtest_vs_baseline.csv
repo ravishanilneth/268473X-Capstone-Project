@@ -1,0 +1,7 @@
+model,variant,vs,origins,mean_mae_difference,ci_low,ci_high,significant,win_rate
+linear_regression,agriculture_only,baseline: moving_average,26,-10.3,-22.3,2.8,False,0.692
+linear_regression,agriculture_weather,baseline: moving_average,26,-8.3,-22.0,5.6,False,0.692
+xgboost,agriculture_weather,baseline: moving_average,26,4.8,-12.4,22.9,False,0.615
+random_forest,agriculture_only,baseline: moving_average,26,6.9,-10.9,25.2,False,0.462
+random_forest,agriculture_weather,baseline: moving_average,26,7.0,-10.1,24.6,False,0.5
+xgboost,agriculture_only,baseline: moving_average,26,8.5,-11.9,30.3,False,0.5

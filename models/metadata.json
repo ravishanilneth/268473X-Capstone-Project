@@ -1,0 +1,50 @@
+{
+  "seed": 42,
+  "split": {
+    "train": {
+      "start": 1982,
+      "end": 2012
+    },
+    "validation": {
+      "start": 2013,
+      "end": 2016
+    },
+    "test": {
+      "start": 2017,
+      "end": 2020
+    },
+    "stress_test": {
+      "start": 2021,
+      "end": 2025
+    }
+  },
+  "period": {
+    "first_year": 1982,
+    "last_year": 2025,
+    "dcs_first_year": 1979,
+    "power_first_date": "1981-01-01"
+  },
+  "n_fit_rows": 1644,
+  "fit_on": "train + validation",
+  "hyperparameters": {
+    "random_forest": {
+      "max_depth": 6,
+      "min_samples_leaf": 8,
+      "max_features": 0.5
+    },
+    "xgboost": {
+      "max_depth": 3,
+      "learning_rate": 0.02,
+      "min_child_weight": 1
+    }
+  },
+  "target_modes": [
+    "change",
+    "level"
+  ],
+  "models": [
+    "linear_regression",
+    "random_forest",
+    "xgboost"
+  ]
+}

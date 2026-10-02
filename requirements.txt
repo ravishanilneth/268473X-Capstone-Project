@@ -1,0 +1,29 @@
+# PaddyPredict runtime dependencies.
+# Versions are left open during development and will be PINNED in Week 11
+# (`pip freeze`) for the Milestone 3 reproducibility checklist.
+
+# Data
+pandas
+numpy
+openpyxl          # .xlsx reader for DCS downloads
+xlrd              # legacy .xls reader - older DCS sheets
+requests          # NASA POWER API client
+PyYAML            # config.yaml
+
+# Modelling
+scikit-learn
+xgboost
+joblib
+
+# Explainability
+shap
+
+# Visualisation
+matplotlib
+seaborn
+
+# Application
+streamlit
+
+# Testing
+pytest

@@ -1,0 +1,26 @@
+district,climate_zone,yield_kg_ha
+Jaffna,Dry,2584.0
+Kalutara,Wet,2990.3
+Colombo,Wet,2990.9
+Galle,Wet,2997.2
+Gampaha,Wet,3285.0
+Kegalle,Wet,3423.3
+Batticaloa,Dry,3464.4
+Matara,Wet,3587.1
+Kandy,Intermediate,3801.7
+Mullaitivu,Dry,3803.1
+Kilinochchi,Dry,3831.3
+Puttalam,Dry,3873.5
+Kurunegala,Intermediate,3904.0
+Ratnapura,Wet,3971.0
+Nuwara Eliya,Wet,3975.0
+Monaragala,Dry,4196.4
+Vavuniya,Dry,4275.5
+Trincomalee,Dry,4366.5
+Matale,Intermediate,4405.6
+Badulla,Intermediate,4423.6
+Mannar,Dry,4448.3
+Anuradhapura,Dry,4557.3
+Ampara,Dry,4595.6
+Polonnaruwa,Dry,4940.7
+Hambantota,Dry,5542.4

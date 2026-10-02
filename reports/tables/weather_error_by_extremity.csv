@@ -1,0 +1,14 @@
+feature,knowable_at_cutoff,n_extreme,n_normal,mae_extreme,mae_normal,pct_worse,ci_low,ci_high,significant,r_detrended
+xs_rain_late,False,123,443,454.3,281.8,61.2,16.6,356.5,True,-0.098
+xs_rain_total,False,151,447,423.4,276.8,53.0,-19.6,123.7,False,-0.048
+xs_heavy_rain_days,False,97,570,400.6,275.9,45.2,0.3,188.2,True,-0.121
+xs_rain_late_share,False,135,420,332.4,257.4,29.2,-46.5,202.9,False,-0.045
+x_rain_max_daily,True,105,533,352.4,287.6,22.5,-45.6,117.9,False,-0.04
+xs_heat_stress_days,False,89,528,339.9,282.1,20.5,-7.0,183.0,False,0.044
+x_heavy_rain_days,True,89,584,328.2,279.0,17.6,-83.4,71.5,False,-0.043
+x_rain_total,True,161,446,335.8,286.2,17.3,-29.7,107.3,False,0.02
+x_temp_max,True,152,518,334.1,287.5,16.2,-37.7,108.5,False,0.01
+x_rain_days,True,160,468,323.9,279.9,15.7,-34.3,197.0,False,0.077
+x_heat_stress_days,True,57,474,326.4,301.8,8.1,-92.3,135.2,False,0.046
+xs_max_dry_spell,False,123,428,304.4,302.5,0.6,-52.2,169.8,False,0.002
+x_max_dry_spell,True,130,467,287.1,311.5,-7.8,-97.2,92.5,False,-0.065

@@ -1,0 +1,13 @@
+classified_by,season,phase,origins,n,mae,bias_under_forecast,vs_neutral_ci_low,vs_neutral_ci_high
+enso_state,Maha,El Nino,9,220,313.7,116.1,-84.2,101.4
+enso_state,Maha,La Nina,8,195,345.9,-39.5,-70.5,170.9
+enso_state,Maha,Neutral,9,220,306.2,62.9,,
+enso_state,Yala,El Nino,4,93,309.6,29.0,-77.9,143.3
+enso_state,Yala,La Nina,2,42,258.4,190.2,,
+enso_state,Yala,Neutral,20,466,289.9,42.2,,
+enso_peak_state,Maha,El Nino,10,248,320.4,-58.2,-57.9,136.5
+enso_peak_state,Maha,La Nina,10,239,338.8,197.3,-36.2,132.5
+enso_peak_state,Maha,Neutral,6,148,293.3,-7.3,,
+enso_peak_state,Yala,El Nino,10,234,305.6,75.4,-118.9,68.9
+enso_peak_state,Yala,La Nina,10,226,250.1,45.8,-174.1,11.2
+enso_peak_state,Yala,Neutral,6,141,331.4,16.6,,

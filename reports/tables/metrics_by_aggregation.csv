@@ -1,0 +1,5 @@
+,n,observed_mean,observed_sd,mae_kg_ha,rmse_kg_ha,bias_kg_ha,mape_pct,nmae_pct,nrmse_mean_pct,nrmse_range_pct,rsr,r2,nse,willmott_d,accuracy_pct,variance_explained_pct,within_5pct,within_10pct,within_15pct,within_20pct,mae_minmax,rmse_minmax,nrmse_band
+district x season,1236,3784.6,797.9,306.31,421.91,50.18,8.5,8.09,11.15,8.31,0.529,0.72,0.72,0.916,91.5,72.0,43.0,69.9,84.5,92.2,0.0604,0.0831,good
+climate zone x season,156,3832.8,581.9,174.76,222.78,48.95,4.61,4.56,5.81,8.74,0.383,0.852,0.852,0.961,95.39,85.2,62.2,94.2,98.7,99.4,0.0686,0.0874,excellent
+national x season,52,4074.9,379.9,154.75,194.44,54.49,3.79,3.8,4.77,12.92,0.512,0.733,0.733,0.932,96.21,73.3,73.1,98.1,98.1,100.0,0.1028,0.1292,excellent
+"national, both seasons",26,4069.6,368.6,126.99,158.03,54.09,3.11,3.12,3.88,11.01,0.429,0.809,0.809,0.953,96.89,80.9,84.6,100.0,100.0,100.0,0.0884,0.1101,excellent

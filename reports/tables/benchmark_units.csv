@@ -1,0 +1,4 @@
+quantity,kg_per_ha,as_scaled_units
+paper's hybrid MAE (0.0006 scaled),3.3,0.0006
+paper's RF MAE (0.0025 scaled),13.7,0.0025
+our honest MAE,305.1,0.0558

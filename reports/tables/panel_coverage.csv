@@ -1,0 +1,26 @@
+district,conflict_affected,rows,expected,yield_present,yield_pct,first_year,last_year
+Jaffna,True,54,90,45,83.3,1981,2025
+Vavuniya,True,87,90,82,94.3,1981,2025
+Trincomalee,True,89,90,84,94.4,1981,2025
+Mullaitivu,True,87,90,83,95.4,1981,2025
+Mannar,True,88,90,84,95.5,1981,2025
+Kilinochchi,True,73,90,70,95.9,1984,2025
+Ampara,False,90,90,89,98.9,1981,2025
+Batticaloa,True,89,90,88,98.9,1981,2025
+Matara,False,90,90,90,100.0,1981,2025
+Galle,False,90,90,90,100.0,1981,2025
+Nuwara Eliya,False,90,90,90,100.0,1981,2025
+Matale,False,90,90,90,100.0,1981,2025
+Kandy,False,90,90,90,100.0,1981,2025
+Kalutara,False,90,90,90,100.0,1981,2025
+Gampaha,False,90,90,90,100.0,1981,2025
+Colombo,False,90,90,90,100.0,1981,2025
+Hambantota,False,90,90,90,100.0,1981,2025
+Kurunegala,False,90,90,90,100.0,1981,2025
+Puttalam,False,90,90,90,100.0,1981,2025
+Anuradhapura,False,90,90,90,100.0,1981,2025
+Polonnaruwa,False,90,90,90,100.0,1981,2025
+Badulla,False,90,90,90,100.0,1981,2025
+Monaragala,False,90,90,90,100.0,1981,2025
+Ratnapura,False,90,90,90,100.0,1981,2025
+Kegalle,False,90,90,90,100.0,1981,2025

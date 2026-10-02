@@ -1,0 +1,11 @@
+feature,band,n,mae,mean_yield
+x_rain_total,very low,69,316.9,3497.8
+x_rain_total,low,124,271.4,3855.1
+x_rain_total,normal,828,299.2,3763.2
+x_rain_total,high,123,350.9,3871.0
+x_rain_total,very high,92,349.9,3981.1
+xs_rain_late,very low,20,284.4,3463.9
+xs_rain_late,low,143,288.5,3713.4
+xs_rain_late,normal,890,289.5,3785.4
+xs_rain_late,high,80,297.1,3818.3
+xs_rain_late,very high,103,487.3,3912.3

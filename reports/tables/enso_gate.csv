@@ -1,0 +1,15 @@
+season,enso_window,predicts,n,r,ci_low,ci_high,meets_threshold,role
+Maha,x_enso_cut3,xs_rain_late,1067,-0.516,-0.665,-0.341,True,PRIMARY (pre-registered)
+Maha,x_enso_cut1,xs_rain_late,1067,-0.508,,,True,secondary
+Maha,x_enso_cut6,xs_rain_late,1067,-0.493,,,True,secondary
+Maha,x_enso_lag1,xs_rain_late,1067,-0.505,,,True,secondary
+Maha,x_enso_pre3,xs_rain_late,1067,-0.44,,,True,secondary
+Maha,x_enso_prev_djf,xs_rain_late,1067,0.196,,,True,secondary
+Maha,x_enso_trend,xs_rain_late,1067,-0.526,,,True,secondary
+Yala,x_enso_cut3,xs_rain_late,997,-0.141,-0.39,0.104,False,secondary
+Yala,x_enso_cut1,xs_rain_late,997,-0.152,,,True,secondary
+Yala,x_enso_cut6,xs_rain_late,997,-0.058,,,False,secondary
+Yala,x_enso_lag1,xs_rain_late,997,-0.089,,,False,secondary
+Yala,x_enso_pre3,xs_rain_late,997,0.039,,,False,secondary
+Yala,x_enso_prev_djf,xs_rain_late,997,0.061,,,False,secondary
+Yala,x_enso_trend,xs_rain_late,997,-0.14,,,False,secondary

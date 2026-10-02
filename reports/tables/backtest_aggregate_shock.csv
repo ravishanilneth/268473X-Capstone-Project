@@ -1,0 +1,11 @@
+model,variant,origins,mean_mae,median_mae,ci_low,ci_high,worst_origin_mae
+baseline: district_mean,-,5,504.1,441.3,364.3,658.1,778.6
+linear_regression,agriculture_only,5,546.8,396.1,357.1,791.5,972.4
+linear_regression,agriculture_weather,5,549.6,402.3,367.6,775.3,966.4
+baseline: moving_average,-,5,613.7,557.2,410.9,836.2,989.7
+xgboost,agriculture_weather,5,622.3,683.8,444.7,800.0,947.0
+xgboost,agriculture_only,5,622.7,568.4,412.0,833.4,933.5
+baseline: persistence,-,5,643.8,526.5,454.7,832.9,909.9
+random_forest,agriculture_only,5,685.6,636.3,464.3,906.9,1037.0
+random_forest,agriculture_weather,5,702.8,682.7,490.6,915.1,1054.6
+baseline: global_mean,-,5,780.3,806.6,654.5,898.2,929.6

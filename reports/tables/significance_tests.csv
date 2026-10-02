@@ -1,0 +1,5 @@
+model,compared_with,mae_difference,ci_low,ci_high,significant,better
+linear_regression,baseline: moving_average,-52.3,-74.8,-29.3,True,linear_regression
+xgboost,baseline: moving_average,-29.3,-54.3,-4.7,True,xgboost
+random_forest,baseline: moving_average,-7.2,-40.0,25.0,False,random_forest
+linear_regression,xgboost,-23.0,-44.2,-1.0,True,linear_regression

@@ -1,0 +1,19 @@
+{
+  "selected_on": "validation split only",
+  "scenario": "A",
+  "variant": "agriculture_weather",
+  "target_mode": "change",
+  "seed": 42,
+  "params": {
+    "random_forest": {
+      "max_depth": 6,
+      "min_samples_leaf": 8,
+      "max_features": 0.5
+    },
+    "xgboost": {
+      "max_depth": 3,
+      "learning_rate": 0.02,
+      "min_child_weight": 1
+    }
+  }
+}

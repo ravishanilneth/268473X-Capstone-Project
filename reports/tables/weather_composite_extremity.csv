@@ -1,0 +1,4 @@
+definition,usable,n_extreme,n_normal,origins_extreme,mae_extreme,mae_normal,pct_worse,ci_low,ci_high,significant,note
+mean,True,186,618,21,342.3,276.3,23.9,24.9,188.0,True,
+max,True,186,618,22,328.3,292.9,12.1,-23.5,158.1,False,
+count,True,225,709,23,340.0,293.5,15.8,-26.4,102.4,False,

@@ -1,0 +1,4 @@
+model,r2,mae_scaled,rmse_scaled
+Random Forest (trained on train set),0.5573,0.0809,0.1048
+KNN (trained on train set),0.4424,0.09,0.1176
+"HYBRID, meta-model fitted on y_test",0.8617,0.0456,0.0586

@@ -1,0 +1,50 @@
+# Environments
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Scratch
+scratch/
+*.log
+
+# Derived, and cheap to rebuild offline from data/raw/ with no network access,
+# so committing it only bloats the repository. Rebuild with:
+#   python -m src.data_collection power
+data/interim/
+
+# The exploratory model grid (24 artefacts, ~24MB, mostly Random Forests at 500
+# trees each) is regenerated deterministically by `python -m src.train` from
+# committed data with a fixed seed, so committing it only bloats the clone.
+#
+# The deployed ensemble IS tracked, and must be. Streamlit Community Cloud
+# deploys straight from this repository and the app loads this file at startup,
+# so a clone without it deploys and then crashes. It is 1.6MB.
+models/*.joblib
+!models/final_ensemble.joblib
+
+# NOTE ON DATA AND MODELS
+# data/raw/ and models/ are deliberately NOT ignored. The raw DCS sheets and the
+# NASA POWER cache are small, static, public-domain historical records, and
+# committing them is what makes the reproducibility checklist (Appendix A)
+# truthful: a clean clone reproduces every reported number without re-scraping
+# a government website that may reorganise its URLs. Trained model artefacts
+# are committed for the same reason, and because Streamlit Community Cloud
+# deploys straight from this repository.
+
+# Word lock files
+~$*
+
+# Preview build, when the real docx is open in Word
+docs/_preview_*.docx

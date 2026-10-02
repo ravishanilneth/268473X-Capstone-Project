@@ -1,0 +1,7 @@
+climate_zone,season,count,mean,median,std
+Wet,Maha,360,3365.4,3361.5,522.7
+Wet,Yala,360,2937.3,2884.5,588.7
+Intermediate,Maha,180,3865.5,3773.5,524.3
+Intermediate,Yala,180,3642.9,3584.5,623.7
+Dry,Maha,566,3678.3,3711.0,994.9
+Dry,Yala,509,3997.1,3997.0,779.6
