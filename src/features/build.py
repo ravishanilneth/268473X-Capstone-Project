@@ -146,7 +146,7 @@ def _trailing_slope(series: pd.Series, window: int = TREND_WINDOW) -> pd.Series:
 def change_target(frame: pd.DataFrame) -> pd.Series:
     """The modelling target for change-target mode: this season minus last.
 
-    National yield rose by roughly 40% over the study period, so the level of
+    National yield rose by roughly a third over the study period, so the level of
     yield is strongly non-stationary. With training ending in 2012 and testing on
     2017-2020, the test period averages 24.7% above the training period, and
     every test year lies beyond the training range of the raw ``year`` feature.

@@ -231,82 +231,615 @@ That is the point worth carrying into evaluation: a cleaning step that improves
 your headline number deserves more suspicion than one that does not."""),
     ])
 
-
 def build_03() -> None:
     write("03_eda.ipynb", [
         ("md", """# 03 — Exploratory data analysis
 
-What the data looks like before any modelling: how yield has moved, how the two
-seasons differ, what the climate zones do, and the one period where the series
-breaks."""),
+What the data looks like before any modelling, source by source.
+
+| Part | Source | Question |
+|---|---|---|
+| A | DCS agriculture | How does yield move, and how much of it is even predictable? |
+| B | CHIRPS rainfall | Does rain explain yield, and which rain? |
+| C | NASA POWER | Do temperature, humidity and soil wetness add anything? |
+| D | NOAA NINO3.4 | Can a climate index see the part of the season the forecast cannot? |
+| E | External layers | What do the zones and irrigation shares do? |
+
+Each part ends with the consequence it had for the design, and the notebook
+closes with the five that shaped everything downstream."""),
         ("code", BOOTSTRAP),
         ("code", '''panel = pd.read_csv(resolve("interim") / "integrated_panel.csv")
-panel = panel[panel[TARGET].notna()]
+weather = pd.read_csv(resolve("interim") / "weather_features.csv")
+panel = panel.merge(weather, on=["district", "year", "season"], how="left")
+observed = panel[panel[TARGET].notna()].copy()
 
-national = (panel.groupby(["year", "season"])
-            .apply(lambda d: np.average(d[TARGET], weights=d.harvested_area_ha.fillna(1)),
+ZONES = ["Wet", "Intermediate", "Dry"]
+ZONE_COLOUR = {"Wet": "#2a6f97", "Intermediate": "#c2683a", "Dry": "#9b7a2f"}
+SEASON_COLOUR = {"Maha": "#1d6b5a", "Yala": "#c2683a"}
+
+print(f"{len(observed):,d} district-seasons with a recorded yield, "
+      f"{int(observed.year.min())}-{int(observed.year.max())}")'''),
+        ("md", """---
+## A. The agricultural record
+
+### A1. The national trend"""),
+        ("code", '''def national(frame, column=TARGET):
+    return (frame.dropna(subset=[column])
+            .groupby(["year", "season"])
+            .apply(lambda d: np.average(d[column], weights=d.harvested_area_ha.fillna(1)),
                    include_groups=False)
-            .rename("yield").reset_index())
+            .rename(column).reset_index())
 
-fig, ax = plt.subplots(figsize=(11, 3.6))
-for season, colour in (("Maha", "#1d6b5a"), ("Yala", "#c2683a")):
-    block = national[national.season == season]
-    ax.plot(block.year, block["yield"], color=colour, lw=2, label=season, marker="o", ms=3)
-ax.axvspan(2021, 2025, color="#b5502f", alpha=.10)
-ax.text(2023, ax.get_ylim()[0] + 150, "agrochemical ban", ha="center", fontsize=8, color="#b5502f")
-ax.set_title("National paddy yield, extent-weighted"); ax.set_ylabel("kg/ha")
-ax.legend(frameon=False); plt.tight_layout(); plt.show()'''),
-        ("md", """National yield rose about 40% between 1982 and 2019, from roughly 3,400 to
-4,850 kg/ha. That trend is the single most important fact for the modelling
-design: a model predicting the *level* of yield would spend most of its
-capacity predicting the trend, and a tree model — which cannot extrapolate
-beyond the range it was trained on — would systematically under-predict every
-future season.
+trend = national(observed)
 
-It is why the models predict the **change** from the previous same season
-instead. Notebook 06 tests that choice rather than assuming it."""),
-        ("code", '''by_season = panel.groupby("season")[TARGET].agg(["mean", "std", "count"]).round(1)
-print(by_season.to_string())
+fig, axes = plt.subplots(2, 1, figsize=(11, 5.6), sharex=True,
+                         gridspec_kw={"height_ratios": [2, 1]})
+for season, colour in SEASON_COLOUR.items():
+    block = trend[trend.season == season]
+    axes[0].plot(block.year, block[TARGET], color=colour, lw=2, marker="o", ms=3, label=season)
+axes[0].axvspan(2021, 2025, color="#b5502f", alpha=.10)
+axes[0].text(2023, 2700, "agrochemical ban", ha="center", fontsize=8, color="#b5502f")
+axes[0].set_ylabel("kg/ha"); axes[0].legend(frameon=False)
+axes[0].set_title("National paddy yield, extent-weighted")
 
-wins = (national.pivot(index="year", columns="season", values="yield").dropna())
-maha_higher = (wins["Maha"] > wins["Yala"]).mean()
-print(f"\\nMaha out-yields Yala in {maha_higher:.0%} of years — often, but not always.")'''),
-        ("code", '''zonal = (panel.groupby(["climate_zone", "season"])
+extent = observed.groupby(["year", "season"]).harvested_area_ha.sum().reset_index()
+for season, colour in SEASON_COLOUR.items():
+    block = extent[extent.season == season]
+    axes[1].plot(block.year, block.harvested_area_ha / 1e3, color=colour, lw=1.6)
+axes[1].set_ylabel("'000 ha"); axes[1].set_xlabel("year")
+axes[1].set_title("Harvested extent", fontsize=10)
+plt.tight_layout(); plt.show()'''),
+        ("code", '''# Compared on a constant set of districts. The all-district total is
+# contaminated by coverage: the north re-enters the record after the conflict,
+# so part of any apparent growth is simply districts reappearing.
+years_each = observed.groupby("district").year.nunique()
+constant = observed[observed.district.isin(years_each[years_each == years_each.max()].index)]
+print(f"Compared on the {constant.district.nunique()} districts recorded "
+      f"in every year.\\n")
+
+for label, (start, end) in {"1982-86": (1982, 1986), "2016-20": (2016, 2020)}.items():
+    block = constant[constant.year.between(start, end)]
+    area = block.groupby(["year", "season"]).harvested_area_ha.sum().mean()
+    yields = np.average(block[TARGET], weights=block.harvested_area_ha.fillna(1))
+    print(f"  {label}   yield {yields:7,.0f} kg/ha    extent {area / 1e3:5,.0f}k ha")
+
+def growth(column, weights=False):
+    early = constant[constant.year.between(1982, 1986)]
+    late = constant[constant.year.between(2016, 2020)]
+    if weights:
+        a = np.average(early[TARGET], weights=early.harvested_area_ha.fillna(1))
+        b = np.average(late[TARGET], weights=late.harvested_area_ha.fillna(1))
+    else:
+        a = early.groupby(["year", "season"])[column].sum().mean()
+        b = late.groupby(["year", "season"])[column].sum().mean()
+    return 100 * (b / a - 1)
+
+print(f"\\n  yield  {growth(TARGET, weights=True):+.0f}%")
+print(f"  extent {growth('harvested_area_ha'):+.0f}%")
+print("\\nBoth grew, but yield grew close to twice as fast. The increase is")
+print("mostly intensification rather than expansion — though not purely so,")
+print("and a national production figure would reflect both.")'''),
+        ("md", """The trend is the single most important fact for the modelling design. A model
+predicting the *level* of yield would spend most of its capacity predicting the
+trend, and a tree model — which cannot extrapolate beyond the range it was
+trained on — would systematically under-predict every future season.
+
+It is why the models predict the **change** from the previous same season.
+Notebook 06 tests that choice rather than assuming it."""),
+        ("md", """### A2. Coverage, and the shape of what is missing"""),
+        ("code", '''grid = (observed.pivot_table(index="district", columns="year",
+                             values=TARGET, aggfunc="count")
+        .reindex(columns=range(int(observed.year.min()), int(observed.year.max()) + 1)))
+
+fig, ax = plt.subplots(figsize=(12, 5))
+ax.imshow(grid.fillna(0).values, aspect="auto", cmap="YlGn", vmin=0, vmax=2,
+          interpolation="nearest")
+ax.set_yticks(range(len(grid)), grid.index, fontsize=7.5)
+years = list(grid.columns)
+ticks = [i for i, y in enumerate(years) if y % 5 == 0]
+ax.set_xticks(ticks, [years[i] for i in ticks], fontsize=8)
+ax.set_title("Seasons recorded per district-year  (dark = both, pale = one, white = none)")
+plt.tight_layout(); plt.show()'''),
+        ("code", '''gaps = grid.fillna(0).lt(2).sum(axis=1).sort_values(ascending=False)
+print("Districts with the most incomplete years:")
+print(gaps[gaps > 0].to_string())
+print("\\nSeasons recorded for the worst-affected district:")
+print(observed[observed.district == gaps.index[0]].season.value_counts().to_string())'''),
+        ("md", """The gap is structural, not random: it tracks the conflict in the Northern and
+Eastern provinces, and it falls overwhelmingly on **Yala**. Jaffna has 42 Maha
+seasons and 3 Yala ones — it is effectively a Maha-only district in this
+record, because Yala there depends on irrigation infrastructure that was not
+operating.
+
+A district with missing seasons is a different thing from a district with low
+yield, and notebook 02 is where those two were separated. It is also why the
+lags are taken within district *and* season: Jaffna has no usable Yala series
+to lag against."""),
+        ("md", """### A3. How much of the variance is actually up for prediction
+
+This is the number that sets expectations for everything after it. Yield
+variance splits into a part that lives **between** districts — Jaffna is simply
+not Polonnaruwa — and a part that lives **within** a district over time.
+
+The between part is free: district identity, or last season's yield, captures
+it without any modelling. Only the within part is genuinely being forecast."""),
+        ("code", '''rows = []
+for season in ("Maha", "Yala"):
+    subset = observed[observed.season == season]
+    means = subset.groupby("district")[TARGET].transform("mean")
+    between, within = means.var(), (subset[TARGET] - means).var()
+    rows.append({"season": season, "n": len(subset),
+                 "between_district": between / (between + within),
+                 "within_district": within / (between + within),
+                 "within_sd_kg_ha": np.sqrt(within)})
+decomp = pd.DataFrame(rows)
+print(decomp.round(3).to_string(index=False))
+
+print(f"\\nSo roughly half the variance is the easy half. The within-district")
+print(f"standard deviation is about {decomp.within_sd_kg_ha.mean():.0f} kg/ha —")
+print("that is the scale a forecast error should be judged against, not the")
+print("overall spread of the data.")'''),
+        ("md", """Keep that figure in mind. The deployed model reaches an MAE of 306 kg/ha
+against a within-district standard deviation of about 580. A headline that
+sounds unimpressive against the full spread of the data looks different against
+the part that was ever predictable."""),
+        ("md", """### A4. How far last season gets you
+
+If yield were strongly autocorrelated, persistence would be hard to beat and
+there would be little left for a model to do."""),
+        ("code", '''series = observed.sort_values(["district", "season", "year"])
+series["prev"] = series.groupby(["district", "season"])[TARGET].shift(1)
+series["change"] = series[TARGET] - series["prev"]
+paired = series.dropna(subset=["prev"])
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
+axes[0].scatter(paired.prev, paired[TARGET], s=6, alpha=.25, color="#1d6b5a")
+lims = [paired.prev.min(), paired.prev.max()]
+axes[0].plot(lims, lims, color="#b5502f", lw=1)
+axes[0].set_xlabel("previous same season, kg/ha"); axes[0].set_ylabel("this season, kg/ha")
+axes[0].set_title(f"Lag-1 autocorrelation  r = {paired.prev.corr(paired[TARGET]):.3f}")
+
+axes[1].hist(paired.change, bins=60, color="#1d6b5a", alpha=.75)
+axes[1].axvline(0, color="#b5502f", lw=1)
+axes[1].set_xlabel("change from last same season, kg/ha")
+axes[1].set_title("The modelling target")
+plt.tight_layout(); plt.show()
+
+print(f"Change: mean {paired.change.mean():+.0f}, sd {paired.change.std():.0f} kg/ha")
+print(f"Within +/-10% of last season: {(paired.change.abs() / paired.prev < .10).mean():.0%}")'''),
+        ("code", '''by_zone = (paired.assign(abs_change=paired.change.abs())
+           .groupby("climate_zone")
+           .agg(n=("abs_change", "size"), persistence_mae=("abs_change", "mean"))
+           .reindex(ZONES).round(1))
+print(by_zone.to_string())
+print("\\nPersistence is a much weaker rule in the Dry zone than the Wet one,")
+print("which is the first sign that one pooled relationship will not serve")
+print("every district equally.")'''),
+        ("md", """### A5. Districts are not interchangeable"""),
+        ("code", '''levels = (observed.groupby(["district", "climate_zone"])[TARGET]
+          .agg(["mean", "std"]).reset_index().sort_values("mean"))
+
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.barh(levels.district, levels["mean"],
+        xerr=levels["std"], color=[ZONE_COLOUR[z] for z in levels.climate_zone],
+        alpha=.9, error_kw={"lw": .7, "ecolor": "#888"})
+handles = [plt.Rectangle((0, 0), 1, 1, color=ZONE_COLOUR[z]) for z in ZONES]
+ax.legend(handles, ZONES, frameon=False, fontsize=8, loc="lower right")
+ax.set_xlabel("mean yield, kg/ha  (bars show one standard deviation)")
+ax.set_title("District mean yield, coloured by climatic zone")
+plt.tight_layout(); plt.show()
+
+print(f"Spread: {levels['mean'].min():,.0f} to {levels['mean'].max():,.0f} kg/ha, "
+      f"a factor of {levels['mean'].max() / levels['mean'].min():.1f}")'''),
+        ("code", '''irrigation = observed.dropna(subset=["major_irrigation_share"])
+fig, ax = plt.subplots(figsize=(6.5, 3.8))
+for zone in ZONES:
+    block = irrigation[irrigation.climate_zone == zone]
+    ax.scatter(block.major_irrigation_share, block[TARGET], s=7, alpha=.35,
+               color=ZONE_COLOUR[zone], label=zone)
+ax.set_xlabel("share of extent under major irrigation")
+ax.set_ylabel("yield, kg/ha"); ax.legend(frameon=False, fontsize=8)
+ax.set_title(f"Irrigation and yield   r = "
+             f"{irrigation.major_irrigation_share.corr(irrigation[TARGET]):+.3f}")
+plt.tight_layout(); plt.show()'''),
+        ("md", """Irrigation share is the strongest single piece of static district context, and
+it is the reason the next part has to be read carefully: the districts that
+receive the least rain are the ones that do not depend on it.
+
+---
+## B. Rainfall (CHIRPS)
+
+### B1. Why rainfall comes from CHIRPS and not from NASA POWER
+
+Both products carry precipitation, and POWER was used first. The test is
+whether each one reproduces the Department of Agriculture's own published
+rainfall figures across districts."""),
+        ("code", '''chirps = pd.read_csv(resolve("interim") / "chirps_daily.csv", parse_dates=["date"])
+power = pd.read_csv(resolve("interim") / "weather_daily.csv", parse_dates=["date"],
+                    usecols=["district", "date", "PRECTOTCORR", "T2M", "T2M_MAX",
+                             "RH2M", "GWETROOT"])
+
+def annual_mean(frame, column, first=1991, last=2020):
+    block = frame[frame.date.dt.year.between(first, last)]
+    return (block.groupby(["district", block.date.dt.year])[column].sum()
+            .groupby("district").mean())
+
+compare = pd.concat([
+    observed.groupby("district").official_annual_rainfall_mm.first().rename("official"),
+    annual_mean(chirps, "CHIRPS_RAIN").rename("chirps"),
+    annual_mean(power, "PRECTOTCORR").rename("power"),
+], axis=1).dropna()
+
+fig, ax = plt.subplots(figsize=(6.5, 5))
+for name, colour in (("chirps", "#1d6b5a"), ("power", "#b5502f")):
+    slope, intercept = np.polyfit(compare.official, compare[name], 1)
+    xs = np.linspace(compare.official.min(), compare.official.max(), 50)
+    ax.scatter(compare.official, compare[name], s=26, color=colour, alpha=.75,
+               label=f"{name.upper()}  slope {slope:.2f}, r {compare.official.corr(compare[name]):.2f}")
+    ax.plot(xs, slope * xs + intercept, color=colour, lw=1.3)
+lims = [compare.official.min(), compare.official.max()]
+ax.plot(lims, lims, color="#555", ls="--", lw=1, label="1:1")
+ax.set_xlabel("Department of Agriculture figure, mm/yr")
+ax.set_ylabel("product estimate, mm/yr")
+ax.set_title("Which product reproduces the rainfall gradient?")
+ax.legend(frameon=False, fontsize=8); plt.tight_layout(); plt.show()'''),
+        ("code", '''spread = compare.max() - compare.min()
+print(f"Cross-district range:  official {spread.official:,.0f} mm | "
+      f"CHIRPS {spread.chirps:,.0f} mm | POWER {spread.power:,.0f} mm")
+print(f"POWER retains {spread.power / spread.official:.0%} of the true range.")
+print("\\nPOWER does not merely run high or low — it compresses. The bias")
+print("reverses sign between the wet and dry zones, so no district effect can")
+print("absorb it. CHIRPS runs high in absolute terms but keeps the gradient,")
+print("which is why it is used for *relative* rainfall. See DECISIONS.md D-16.")'''),
+        ("md", """### B2. The two monsoons
+
+Maha and Yala are not two halves of one rainfall regime. They are driven by
+different monsoons arriving from opposite directions, which is why the seasons
+are modelled with their own cut-offs rather than as one series."""),
+        ("code", '''monthly = (chirps.assign(month=chirps.date.dt.month)
+           .merge(observed[["district", "climate_zone"]].drop_duplicates(), on="district")
+           .groupby(["climate_zone", "month"]).CHIRPS_RAIN
+           .agg(lambda s: s.sum() / chirps.date.dt.year.nunique()).reset_index())
+
+fig, ax = plt.subplots(figsize=(10, 3.4))
+for zone in ZONES:
+    block = monthly[monthly.climate_zone == zone]
+    ax.plot(block.month, block.CHIRPS_RAIN, marker="o", ms=4,
+            color=ZONE_COLOUR[zone], label=zone)
+ax.axvspan(10, 12, color="#1d6b5a", alpha=.08)
+ax.axvspan(4, 7, color="#c2683a", alpha=.08)
+ax.text(11, ax.get_ylim()[1] * .92, "Maha sowing", ha="center", fontsize=8, color="#1d6b5a")
+ax.text(5.5, ax.get_ylim()[1] * .92, "Yala sowing", ha="center", fontsize=8, color="#c2683a")
+ax.set_xticks(range(1, 13)); ax.set_xlabel("month")
+ax.set_ylabel("mean rainfall, mm"); ax.legend(frameon=False, fontsize=8)
+ax.set_title("Monthly rainfall climatology by zone, 1981-2026")
+plt.tight_layout(); plt.show()'''),
+        ("md", """The Dry zone's rain arrives almost entirely in the North-East monsoon
+(October–January), which is Maha. The Wet zone receives the South-West monsoon
+(May–September) on top of it, and so has no genuinely dry season.
+
+That asymmetry is why Yala in the Dry zone is almost entirely irrigated, and it
+is the key to the next figure."""),
+        ("md", """### B3. The rainfall–yield relationship is confounded by geography"""),
+        ("code", '''zonal = (observed.groupby(["climate_zone", "season"])
          .agg(yield_mean=(TARGET, "mean"),
-              rain=("rain_total_season", "mean"),
+              rain_season=("rain_total_season", "mean"),
               irrigation=("major_irrigation_share", "mean"))
-         .round(2).reset_index())
+         .round(1).reindex(ZONES, level=0).reset_index())
 print(zonal.to_string(index=False))'''),
-        ("md", """The zones explain a great deal on their own. In Yala the Dry zone receives the
-*least* rain and produces the *highest* yield — because it is irrigated, while
-the Wet zone is largely rainfed.
+        ("code", '''fig, axes = plt.subplots(1, 3, figsize=(11, 3.6), sharey=True)
+for ax, zone in zip(axes, ZONES):
+    block = observed[observed.climate_zone == zone].dropna(subset=["rain_total_season"])
+    ax.scatter(block.rain_total_season, block[TARGET], s=7, alpha=.4,
+               color=ZONE_COLOUR[zone], edgecolors="none")
+    slope, intercept = np.polyfit(block.rain_total_season, block[TARGET], 1)
+    xs = np.linspace(block.rain_total_season.min(), block.rain_total_season.max(), 50)
+    ax.plot(xs, slope * xs + intercept, color="#333", lw=1.4)
+    ax.set_title(f"{zone}   r = {block.rain_total_season.corr(block[TARGET]):+.2f}", fontsize=10)
+    ax.set_xlabel("seasonal rainfall, mm")
+axes[0].set_ylabel("yield, kg/ha")
+fig.suptitle("Yield response to rainfall, within each zone", y=1.03, fontsize=11)
+plt.tight_layout(); plt.show()
 
-This is why a raw rainfall-versus-yield correlation is misleading: it mostly
-measures geography. Any weather analysis has to work *within* a district."""),
-        ("code", '''break_table = []
-baseline = panel[panel.year.between(2018, 2020)].groupby("season")[TARGET].mean()
-for year in range(2021, 2026):
-    block = panel[panel.year == year].groupby("season")[TARGET].mean()
+raw = observed.dropna(subset=["rain_total_season"])
+print(f"Pooled across all districts: r = {raw.rain_total_season.corr(raw[TARGET]):+.3f}")
+print("Negative — which would say, absurdly, that rain reduces paddy yield.")'''),
+        ("md", """The pooled correlation is **negative**, and it is an artefact. In Yala the Dry
+zone receives the least rain and produces the *highest* yield, because it is
+irrigated while the Wet zone is largely rainfed. A raw rainfall-versus-yield
+correlation across Sri Lanka mostly measures irrigation infrastructure.
+
+Any weather analysis therefore has to work **within** a district: how does this
+season compare with this district's own normal? The next figure does that, and
+it is also the figure that bears on the scenario choice."""),
+        ("code", '''WEATHER_BASE = ["rain_total", "rain_days", "temp_avg", "temp_max",
+                "temp_min", "humidity_avg"]
+rows = []
+for base in WEATHER_BASE:
+    for window in ("season", "cutoff"):
+        column = f"{base}_{window}"
+        centred = (observed.groupby(["district", "season"])[[column, TARGET]]
+                   .transform(lambda s: s - s.mean()))
+        rows.append({"feature": base, "window": window,
+                     "within_district": centred[column].corr(centred[TARGET]),
+                     "raw": observed[column].corr(observed[TARGET])})
+correlation = pd.DataFrame(rows)
+pivot = correlation.pivot(index="feature", columns="window",
+                          values="within_district").reindex(WEATHER_BASE)
+
+fig, ax = plt.subplots(figsize=(8, 3.8))
+y = np.arange(len(pivot))
+ax.barh(y + .19, pivot["season"], height=.34, color="#2a6f97",
+        label="full season (known only afterwards)")
+ax.barh(y - .19, pivot["cutoff"], height=.34, color="#c2683a",
+        label="to the cut-off (known at forecast time)")
+ax.set_yticks(y, [f.replace("_", " ") for f in pivot.index], fontsize=9)
+ax.axvline(0, color="#555", lw=1)
+ax.set_xlabel("Pearson r, deviations from each district-season's own mean")
+ax.set_title("How much weather signal survives truncation at the cut-off")
+ax.legend(frameon=False, fontsize=8); plt.tight_layout(); plt.show()
+
+print(correlation.round(3).to_string(index=False))'''),
+        ("md", """Two things to take from this.
+
+Centring **flips the sign** of the rainfall correlation, from −0.24 pooled to
+about +0.15 within district. The confounding was doing all the work.
+
+And the cut-off bars are **as strong as or stronger than** the full-season
+bars. Weather known at forecast time correlates with yield about as well as
+the whole season's weather does, which is what makes a mid-season forecast
+worth attempting at all.
+
+The strongest signal is not rainfall *total* but **rain days** — how often it
+rained, r ≈ 0.39 — with humidity next at 0.26. Both are better measures of
+whether a crop was watered steadily than a seasonal sum, which a single
+cyclone can inflate without helping anything.
+
+These are moderate correlations, not weak ones. Whether they convert into
+forecasting accuracy is a different question, and notebook 06 answers it
+less encouragingly than this figure suggests."""),
+        ("md", """### B4. Rainfall is not just a total
+
+CHIRPS is daily, so the season can be described by its *shape* — dry spells,
+heavy-rain days, how the rain is distributed across the season — not only by
+how much fell."""),
+        ("code", '''indices = {"x_rain_total": "total rainfall to cut-off, mm",
+           "x_max_dry_spell": "longest dry spell, days",
+           "x_heavy_rain_days": "days over 50 mm",
+           "x_rain_cv": "day-to-day variability (CV)"}
+available = {k: v for k, v in indices.items() if k in observed.columns}
+
+fig, axes = plt.subplots(1, len(available), figsize=(3 * len(available), 3.2))
+for ax, (column, label) in zip(np.atleast_1d(axes), available.items()):
+    block = observed.dropna(subset=[column])
+    centred = (block.groupby(["district", "season"])[[column, TARGET]]
+               .transform(lambda s: s - s.mean()))
+    ax.scatter(centred[column], centred[TARGET], s=5, alpha=.2, color="#1d6b5a")
+    ax.axhline(0, color="#999", lw=.7); ax.axvline(0, color="#999", lw=.7)
+    ax.set_title(f"r = {centred[column].corr(centred[TARGET]):+.3f}", fontsize=9.5)
+    ax.set_xlabel(label, fontsize=8)
+np.atleast_1d(axes)[0].set_ylabel("yield, centred")
+fig.suptitle("Agronomic rainfall indices against yield, within district-season",
+             y=1.04, fontsize=11)
+plt.tight_layout(); plt.show()'''),
+        ("md", """Every one of these is small, and that is the finding. The season's *shape* at
+the cut-off does not separate good years from bad any better than its total
+does.
+
+What it does do is define what "an unusual season" means, which becomes the
+basis for the tail analysis in notebook 06 — where weather turns out to matter
+a great deal.
+
+---
+## C. Temperature, humidity and soil wetness (NASA POWER)"""),
+        ("code", '''power["year"] = power.date.dt.year
+annual = power[power.year.between(1982, 2025)].groupby("year")[["T2M", "T2M_MAX", "RH2M"]].mean()
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.2))
+axes[0].plot(annual.index, annual.T2M, color="#b5502f", lw=1.8, label="mean")
+axes[0].plot(annual.index, annual.T2M_MAX, color="#c2683a", lw=1.2, ls="--", label="daily max")
+slope = np.polyfit(annual.index, annual.T2M, 1)[0]
+axes[0].set_title(f"National mean temperature   {slope * 10:+.2f} °C per decade")
+axes[0].set_ylabel("°C"); axes[0].legend(frameon=False, fontsize=8)
+
+axes[1].plot(annual.index, annual.RH2M, color="#2a6f97", lw=1.8)
+axes[1].set_title("Relative humidity"); axes[1].set_ylabel("%")
+plt.tight_layout(); plt.show()
+
+print(f"Warming over the record: {slope * (annual.index.max() - annual.index.min()):+.2f} °C "
+      f"({slope * 10:+.3f} °C/decade)")
+print("\\nSmall, and far smaller than the year-to-year swings around it. Over")
+print("the same period yield rose by more than a third, so temperature is not")
+print("a plausible driver of the trend — and a model given both `year` and a")
+print("temperature feature would be attributing that trend to whichever one")
+print("it happened to pick up. Another reason to anchor on last season.")'''),
+        ("code", '''thermal = {"x_temp_max": "mean daily maximum, °C",
+           "x_heat_stress_days": "days over 35 °C",
+           "x_gdd": "growing degree days",
+           "x_soil_root": "root-zone soil wetness"}
+available = {k: v for k, v in thermal.items() if k in observed.columns}
+
+summary = []
+for column, label in available.items():
+    block = observed.dropna(subset=[column])
+    centred = (block.groupby(["district", "season"])[[column, TARGET]]
+               .transform(lambda s: s - s.mean()))
+    summary.append({"index": label, "mean": block[column].mean(),
+                    "sd": block[column].std(),
+                    "r_within_district": centred[column].corr(centred[TARGET])})
+print(pd.DataFrame(summary).round(3).to_string(index=False))'''),
+        ("md", """Heat stress is **rare** in this record — a mean of about 2 days per season
+over 35 °C, and most district-seasons have none at all. Sri Lanka's paddy
+districts sit near sea level in the tropics, where the daily maximum is high
+but remarkably stable. A heat-stress count has very little variation to work
+with, and it correlates with yield at −0.05.
+
+**Root-zone soil wetness is the strongest thing POWER contributes**, at
+r = +0.29 — stronger than rainfall total, and close to rain days. That makes
+sense: soil moisture integrates rainfall over time and accounts for what
+drains away, so it is nearer to what the plant actually experiences than any
+count of millimetres.
+
+So POWER earns its place through humidity, temperature and soil moisture, and
+not at all through rainfall. That division of labour between the two products
+is the substance of D-16.
+
+---
+## D. ENSO (NOAA NINO3.4)
+
+The forecast is issued at the cut-off and cannot see the rest of the season.
+The question for this source is narrow and specific: **can a climate index see
+what the forecast cannot?**"""),
+        ("code", '''enso = pd.read_csv(resolve("interim") / "enso_monthly.csv").dropna(subset=["nino34_anom"])
+enso["date"] = pd.to_datetime(enso["date"])
+window = enso[enso.date.dt.year.between(1982, 2026)]
+
+fig, ax = plt.subplots(figsize=(11, 2.8))
+ax.fill_between(window.date, 0, window.nino34_anom, where=window.nino34_anom >= 0,
+                color="#c2683a", alpha=.7, label="El Nino")
+ax.fill_between(window.date, 0, window.nino34_anom, where=window.nino34_anom < 0,
+                color="#1d6b5a", alpha=.7, label="La Nina")
+for level in (0.5, -0.5):
+    ax.axhline(level, color="#999", lw=.7, ls="--")
+ax.axhline(0, color="#555", lw=.8)
+ax.set_ylabel("°C"); ax.legend(frameon=False, ncol=2, fontsize=8)
+ax.set_title("NINO3.4 anomaly over the modelling period")
+plt.tight_layout(); plt.show()
+
+seasonal = pd.read_csv(resolve("interim") / "enso_seasonal.csv")
+print(seasonal.enso_state.value_counts().to_string())'''),
+        ("code", '''gate = pd.read_csv(resolve("tables") / "enso_gate.csv")
+print("Does the index at the cut-off predict the rain that falls AFTER it?\\n")
+print(gate[gate.role.str.startswith("PRIMARY")].round(3).to_string(index=False))
+print()
+print(gate[gate.enso_window == "x_enso_cut3"][
+      ["season", "predicts", "n", "r", "ci_low", "ci_high", "meets_threshold"]]
+      .round(3).to_string(index=False))'''),
+        ("md", """For **Maha**, yes, and strongly: the NINO3.4 anomaly over the three months
+before the 31 December cut-off correlates at **r = −0.516** with the rainfall
+that falls *after* it, 95% CI [−0.665, −0.341]. El Niño suppresses the late
+North-East monsoon.
+
+For **Yala** it does not — r = −0.141, interval spanning zero. Yala is driven
+by the South-West monsoon, which ENSO influences far less.
+
+That asymmetry is itself a result. But the next table is the one that decided
+what happened next."""),
+        ("code", '''zubair = pd.read_csv(resolve("tables") / "enso_zubair_replication.csv")
+print("And does the index predict YIELD?\\n")
+print(zubair.round(3).to_string(index=False))'''),
+        ("md", """No. The chain breaks at the second link. ENSO predicts the late rain, and the
+late rain is the part of the season that matters — but by the time that signal
+reaches *yield*, through irrigation, through variety choice, through storage and
+through everything else a farming system does to buffer itself, it is gone.
+Both intervals include zero.
+
+That is why the ENSO work ends as a recorded negative result rather than a
+feature. The test was pre-registered in `docs/DECISIONS.md` D-29, with the
+threshold set before it was run — which is what makes a null result reportable
+instead of quietly dropped.
+
+---
+## E. The reference layers"""),
+        ("code", '''shares = (observed.groupby("district")[["wet_zone_share", "intermediate_zone_share",
+                                        "dry_zone_share"]].first().dropna())
+shares = shares.loc[shares.dry_zone_share.sort_values().index]
+
+fig, ax = plt.subplots(figsize=(9, 5))
+left = np.zeros(len(shares))
+for column, zone in zip(shares.columns, ["Wet", "Intermediate", "Dry"]):
+    ax.barh(shares.index, shares[column], left=left, color=ZONE_COLOUR[zone],
+            label=zone, alpha=.9)
+    left = left + shares[column].values
+ax.legend(frameon=False, fontsize=8, ncol=3, loc="lower center",
+          bbox_to_anchor=(.5, 1.01))
+ax.set_xlabel("share of district area")
+ax.set_title("Districts span zones; the label is the largest share", pad=28)
+plt.tight_layout(); plt.show()
+
+mixed = shares[(shares.max(axis=1) < 0.8)]
+print(f"{len(mixed)} of {len(shares)} districts are genuinely mixed "
+      f"(no zone above 80% of area).")
+print("The categorical `climate_zone` is therefore a simplification, and the")
+print("three shares are kept as features so the model is not forced to use it.")'''),
+        ("md", """---
+## F. The 2021 structural break"""),
+        ("code", '''baseline = observed[observed.year.between(2018, 2020)].groupby("season")[TARGET].mean()
+break_rows = []
+for year in range(2021, int(observed.year.max()) + 1):
+    block = observed[observed.year == year].groupby("season")[TARGET].mean()
     for season in ("Maha", "Yala"):
         if season in block:
-            break_table.append({"season": season, "year": year,
-                                "yield": round(block[season], 1),
-                                "vs 2018-20": f"{100 * (block[season] / baseline[season] - 1):+.1f}%"})
-print(pd.DataFrame(break_table).to_string(index=False))'''),
-        ("md", """### What this tells us
+            break_rows.append({"season": season, "year": year,
+                               "mean_yield": round(block[season], 1),
+                               "vs_2018_20_pct": round(100 * (block[season] / baseline[season] - 1), 1)})
+shock = pd.DataFrame(break_rows)
 
-Three things shape everything that follows.
+fig, ax = plt.subplots(figsize=(9, 3.2))
+for season, colour in SEASON_COLOUR.items():
+    block = shock[shock.season == season]
+    ax.plot(block.year, block.vs_2018_20_pct, marker="o", color=colour, lw=2, label=season)
+ax.axhline(0, color="#555", lw=.8)
+ax.set_ylabel("% vs 2018-20"); ax.set_xticks(sorted(shock.year.unique()))
+ax.legend(frameon=False, fontsize=8)
+ax.set_title("The agrochemical import ban, and the recovery since")
+plt.tight_layout(); plt.show()
 
-**The trend is strong**, so the modelling target is the change from last
-season, not the level.
+print(shock.to_string(index=False))'''),
+        ("md", """The April 2021 ban on fertiliser and agrochemical imports cut Maha 2021/22 by
+**36%**. Yala 2021 was barely touched — it had already been sown — and the
+damage shows up fully in the following Maha and Yala.
 
-**Geography dominates the cross-section**, so weather must be judged within a
-district rather than across the country.
+Recovery is real but incomplete: Maha 2025 is still 8% below the pre-ban
+baseline, four years on.
 
-**2021 is a structural break.** The April 2021 agrochemical import ban cut Maha
-yield by over a third — a policy shock no model trained on earlier data could
-anticipate. Those years are held out of every headline figure and reported
-separately as a stress test."""),
+No model fitted on four decades of agronomy can anticipate a policy
+discontinuity. These years are therefore held out of every headline figure and
+reported separately as a stress test (D-09). Folding them into the average
+would hide both the shock and the limitation."""),
+        ("md", """---
+### What this tells us
+
+Five findings shaped everything downstream.
+
+**The trend is strong and it is mostly intensification.** On a constant set of
+districts, yield rose about 38% between 1982-86 and 2016-20 while harvested
+extent rose about 21% — both grew, yield roughly twice as fast. So the
+modelling target is the *change* from last season, not the level; otherwise
+tree models, which cannot extrapolate beyond their training range, would
+under-predict every future season.
+
+**Only about half the variance is up for prediction.** The rest lives between
+districts and is captured for free by district identity or last season's yield.
+A within-district standard deviation near 580 kg/ha is the scale an error of
+306 should be judged against.
+
+**Geography confounds the cross-section.** Pooled, rainfall correlates
+*negatively* with yield, because the dry zone is irrigated and the wet zone is
+not. Centring within district flips the sign. Every weather question in this
+project is therefore asked within a district, and a raw correlation across
+Sri Lanka is treated as evidence of nothing.
+
+**Weather signal at the cut-off is real, and it survives truncation.** The
+cut-off correlations match or beat the full-season ones, which is what makes a
+mid-season forecast viable at all. Within district, rain days reach r ≈ 0.39,
+humidity 0.26, soil wetness 0.29 — moderate, not negligible. ENSO can even see
+the post-cut-off rain for Maha at r = −0.516, but that signal does not reach
+yield.
+
+This is the finding that sets up the rest of the project, because it does
+**not** survive contact with forecasting. Notebook 06 removes weather entirely
+and accuracy barely moves. Correlation at this strength is consistent with
+adding almost nothing once a model already knows last season's yield, the
+district and its trend — and that is what happens.
+
+**2021 is a structural break, not an outlier.** It is a policy shock, it is
+large, and it is held out rather than modelled.
+
+What this notebook cannot settle is how much any of it is *worth* in
+forecasting accuracy. Correlation is not skill, and several of these
+relationships turn out to buy less than their plots suggest. Notebooks 05 to 07
+measure them."""),
     ])
 
 
