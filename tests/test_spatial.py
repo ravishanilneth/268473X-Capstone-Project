@@ -61,7 +61,7 @@ def test_every_district_has_a_distinct_cell_composition():
 
 @pytest.mark.skipif(
     not (resolve("interim") / "weather_daily.csv").exists(),
-    reason="district weather not built yet - run `python -m src.data_collection power`",
+    reason="district weather not built yet - run `python -m src.data.power power`",
 )
 def test_district_weather_series_are_all_distinct():
     """The end-to-end guard: 25 districts, 25 different weather series."""

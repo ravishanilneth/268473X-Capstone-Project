@@ -217,7 +217,7 @@ def test_an_unknown_anomaly_is_labelled_unknown():
 
 SEASONAL = resolve("interim") / "enso_seasonal.csv"
 requires_seasonal = pytest.mark.skipif(
-    not SEASONAL.exists(), reason="run `python -m src.enso`")
+    not SEASONAL.exists(), reason="run `python -m src.data.enso`")
 
 
 @requires_seasonal
@@ -269,7 +269,7 @@ def test_indicators_agree_with_the_continuous_value():
 
 FRAME_READY = (resolve("interim") / "weather_features.csv").exists()
 requires_frame = pytest.mark.skipif(
-    not FRAME_READY, reason="run `python -m src.weather_features`")
+    not FRAME_READY, reason="run `python -m src.features.weather`")
 
 
 @requires_frame

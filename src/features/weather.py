@@ -227,7 +227,7 @@ def attach_enso(features: pd.DataFrame, *, verbose: bool = True) -> pd.DataFrame
     path = resolve("interim") / "enso_seasonal.csv"
     if not path.exists():
         if verbose:
-            print("  ENSO not attached - run `python -m src.enso` "
+            print("  ENSO not attached - run `python -m src.data.enso` "
                   "(weather features are still complete without it)")
         return features
 

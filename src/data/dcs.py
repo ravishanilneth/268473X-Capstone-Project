@@ -37,7 +37,7 @@ at one reference year as originally planned.
 
 Run directly::
 
-    python -m src.dcs                # download, parse, write data/interim
+    python -m src.data.dcs                # download, parse, write data/interim
 """
 
 from __future__ import annotations

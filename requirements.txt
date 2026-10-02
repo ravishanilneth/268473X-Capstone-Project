@@ -24,7 +24,6 @@ shap
 
 # Visualisation
 matplotlib
-seaborn
 altair            # the app's charts
 
 # Application

@@ -96,9 +96,12 @@ application labels it that way.
 
 *Weather does not measurably improve mean accuracy.* It helps every model by
 1.2–5.9%, but over 26 origins not one of those differences is significant.
-Weather matters enormously in the tails — error rises 53–61% in the most
-unusual seasons — but the damaging part of the season falls *after* the
-cut-off, so the forecast cannot see it. Adding more weather carriers was tested
+Weather matters enormously in the tails — error is 61% higher in seasons with
+extreme late rainfall and 45% higher with extreme heavy-rain days, both
+significant — but every damaging variable falls *after* the cut-off, so the
+forecast cannot see it. A climate index can see that half for Maha
+(NINO3.4 against post-cut-off rain, r = −0.516) and still does not improve the
+forecast. Adding more weather carriers was tested
 and made things monotonically worse. One weather member is kept, as a tested
 position rather than an omission.
 
@@ -118,7 +121,7 @@ average would hide both the shock and the limitation.
 ```
 config.yaml      every path, season boundary and split
 data/            raw/ → interim/ → processed/, plus external/ reference layers
-notebooks/       the analysis narrative, 01-08
+notebooks/       the analysis narrative, 01-09
 src/             data/ features/ models/ evaluation/ experiments/ visualization/
 app/             the Streamlit application
 models/          the deployed ensemble

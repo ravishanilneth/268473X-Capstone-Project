@@ -9,7 +9,7 @@ made on the validation split only.
 
 Run directly::
 
-    python -m src.train
+    python -m src.models.train
 """
 
 from __future__ import annotations

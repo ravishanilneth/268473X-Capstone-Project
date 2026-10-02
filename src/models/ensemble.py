@@ -30,7 +30,7 @@ Design choices that survived testing, with what they were worth:
 
 Run directly::
 
-    python -m src.final_model
+    python -m src.models.ensemble
 """
 
 from __future__ import annotations
@@ -138,7 +138,7 @@ def fit_and_persist(frame: pd.DataFrame) -> "EnsembleYieldModel":
     """Fit on everything before the stress period and save for the app.
 
     The class is re-imported by its package path rather than used from the
-    local namespace. Running this module as ``python -m src.final_model``
+    local namespace. Running this module as ``python -m src.models.ensemble``
     executes it as ``__main__``, so a class defined here pickles as
     ``__main__.EnsembleYieldModel`` and cannot be unpickled by anything that
     did not itself start from this file - the Streamlit app included. Importing

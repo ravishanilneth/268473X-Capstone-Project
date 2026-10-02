@@ -1,7 +1,7 @@
 # Milestone 2 demo — 6:00 maximum
 
 Rehearse against a timer. The limit is hard, and over-running is an avoidable
-loss of marks. Every figure quoted below is produced by `python -m src.metrics_report`,
+loss of marks. Every figure quoted below is produced by `python -m src.evaluation.metrics`,
 so check them against the live output before recording rather than reading from here.
 
 Have open before you start: a terminal in the repository root, the Streamlit app
@@ -48,7 +48,7 @@ Show: `data/README.md`, then `reports/tables/panel_coverage.csv`.
 Run live:
 
 ```
-python -m src.audit
+python -m src.data.audit
 ```
 
 > "The integration is audited independently — the source workbook is re-read and
@@ -82,7 +82,7 @@ Show: `reports/figures/fig12_architecture.png`.
 Run live:
 
 ```
-python -m src.metrics_report
+python -m src.evaluation.metrics
 ```
 
 > "Linear regression, random forest, XGBoost, and a four-member ensemble. Note

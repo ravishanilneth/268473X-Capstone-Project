@@ -57,7 +57,7 @@ def _load_horizon_error() -> dict[int, tuple[float, float]]:
     path = resolve("tables") / "horizon_error.csv"
     if not path.exists():
         raise FileNotFoundError(
-            f"{path} is missing - run `python -m src.horizon_study`. The forecast "
+            f"{path} is missing - run `python -m src.evaluation.horizon`. The forecast "
             "horizon and the accuracy it quotes both come from this table, so "
             "there is no safe default to fall back on.")
     table = pd.read_csv(path)

@@ -12,7 +12,7 @@ four-year validation window, and a reader can check a small grid by eye.
 
 Run directly::
 
-    python -m src.tune
+    python -m src.models.tune
 """
 
 from __future__ import annotations

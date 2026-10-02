@@ -14,7 +14,7 @@ because the single split already gave a wrong answer once (D-11).
 
 Run directly::
 
-    python -m src.investigate
+    python -m src.experiments.investigate
 """
 
 from __future__ import annotations

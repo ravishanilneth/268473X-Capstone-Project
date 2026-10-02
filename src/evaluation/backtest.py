@@ -33,7 +33,7 @@ Hyperparameters are held fixed
 
 Run directly::
 
-    python -m src.backtest
+    python -m src.evaluation.backtest
 """
 
 from __future__ import annotations

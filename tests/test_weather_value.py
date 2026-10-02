@@ -33,7 +33,7 @@ from src.experiments.weather_value import (
 TABLE = resolve("tables") / "weather_error_by_extremity.csv"
 requires_table = pytest.mark.skipif(
     not TABLE.exists(),
-    reason="diagnostic not built - run `python -m src.weather_value`")
+    reason="diagnostic not built - run `python -m src.experiments.weather_value`")
 
 
 def _panel() -> pd.DataFrame:
@@ -174,6 +174,6 @@ def test_composite_reports_every_definition_tried():
     """Three were tried; reporting only the one that passed would be selection."""
     path = resolve("tables") / "weather_composite_extremity.csv"
     if not path.exists():
-        pytest.skip("composite not built - run `python -m src.weather_value`")
+        pytest.skip("composite not built - run `python -m src.experiments.weather_value`")
     table = pd.read_csv(path)
     assert set(table["definition"]) == {"mean", "max", "count"}

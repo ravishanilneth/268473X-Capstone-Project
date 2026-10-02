@@ -45,7 +45,7 @@ class of mistake that produced D-18.
 
 Run directly::
 
-    python -m src.enso
+    python -m src.data.enso
 """
 
 from __future__ import annotations
@@ -366,7 +366,7 @@ def _main(argv: list[str] | None = None) -> int:
     print(show.to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
 
     print("\nWhether any of this improves the forecast is pre-registered in "
-          "docs/DECISIONS.md\nD-29 and tested by `python -m src.enso_study`. "
+          "docs/DECISIONS.md\nD-29 and tested by `python -m src.experiments.enso_study`. "
           "Fetching it proves nothing yet.")
     return 0
 

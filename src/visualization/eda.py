@@ -10,7 +10,7 @@ no result exists only as a picture.
 
 Run directly::
 
-    python -m src.eda
+    python -m src.visualization.eda
 """
 
 from __future__ import annotations

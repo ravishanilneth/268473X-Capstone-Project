@@ -238,11 +238,11 @@ footer p{font-size:.85rem;color:var(--ink-3);max-width:var(--measure)}
 
     <dl class="figures">
       <div class="fig"><dt>Observations</dt><dd>2,155</dd></div>
-      <div class="fig"><dt>MAE</dt><dd>305.5<span>kg/ha</span></dd></div>
+      <div class="fig"><dt>MAE</dt><dd>306.3<span>kg/ha</span></dd></div>
       <div class="fig"><dt>Accuracy</dt><dd>91.5<span>%</span></dd></div>
       <div class="fig"><dt>R²</dt><dd>0.721</dd></div>
       <div class="fig"><dt>Backtest origins</dt><dd>26</dd></div>
-      <div class="fig"><dt>Tests passing</dt><dd>81</dd></div>
+      <div class="fig"><dt>Tests passing</dt><dd>176</dd></div>
     </dl>
   </div>
 </header>
@@ -364,19 +364,19 @@ footer p{font-size:.85rem;color:var(--ink-3);max-width:var(--measure)}
 
 <section id="results">
   <h2><span class="num">05</span>Results</h2>
-  <p class="lede">Rolling-origin backtest: 26 independent out-of-sample tests, 1,246 predictions, 1995–2020.</p>
+  <p class="lede">Rolling-origin backtest: 26 independent out-of-sample origins, 1,236 predictions, 1995–2020.</p>
 
   <div class="scroll">
     <table>
       <thead><tr><th>Model</th><th class="n">Accuracy</th><th class="n">Within 10%</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">R²</th><th class="n">Skill</th></tr></thead>
       <tbody>
-        <tr class="best"><td>Final ensemble (4 models)</td><td class="n">91.52%</td><td class="n">70.4%</td><td class="n">305.5</td><td class="n">421.5</td><td class="n">0.721</td><td class="n">+7.4%</td></tr>
-        <tr><td>Linear Regression</td><td class="n">91.16%</td><td class="n">67.7%</td><td class="n">319.3</td><td class="n">428.8</td><td class="n">0.711</td><td class="n">+3.2%</td></tr>
-        <tr class="rule-row"><td>Baseline: 3-season moving average</td><td class="n">91.01%</td><td class="n">67.2%</td><td class="n">330.0</td><td class="n">451.3</td><td class="n">0.680</td><td class="n">—</td></tr>
-        <tr><td>Random Forest</td><td class="n">90.63%</td><td class="n">68.1%</td><td class="n">338.0</td><td class="n">464.7</td><td class="n">0.661</td><td class="n">−2.4%</td></tr>
-        <tr><td>XGBoost</td><td class="n">90.54%</td><td class="n">66.9%</td><td class="n">339.3</td><td class="n">463.2</td><td class="n">0.663</td><td class="n">−2.8%</td></tr>
+        <tr class="best"><td>Final ensemble (4 models)</td><td class="n">91.50%</td><td class="n">69.9%</td><td class="n">306.3</td><td class="n">421.9</td><td class="n">0.720</td><td class="n">+7.3%</td></tr>
+        <tr><td>Linear Regression</td><td class="n">91.12%</td><td class="n">67.5%</td><td class="n">320.6</td><td class="n">429.8</td><td class="n">0.711</td><td class="n">+2.9%</td></tr>
+        <tr class="rule-row"><td>Baseline: 3-season moving average</td><td class="n">91.01%</td><td class="n">67.2%</td><td class="n">330.3</td><td class="n">451.2</td><td class="n">0.680</td><td class="n">—</td></tr>
+        <tr><td>Random Forest</td><td class="n">90.61%</td><td class="n">68.1%</td><td class="n">338.7</td><td class="n">466.0</td><td class="n">0.659</td><td class="n">−2.6%</td></tr>
+        <tr><td>XGBoost</td><td class="n">90.51%</td><td class="n">66.5%</td><td class="n">340.1</td><td class="n">462.1</td><td class="n">0.664</td><td class="n">−3.0%</td></tr>
       </tbody>
-      <caption>MAE and RMSE in kg/ha. Only the ensemble significantly beats the baseline: −24.8 kg/ha, 95% CI [−36.5, −13.4], winning 81% of origins.</caption>
+      <caption>MAE and RMSE in kg/ha. Only the ensemble significantly beats the baseline: −23.9 kg/ha, 95% CI [−35.4, −12.7], winning 81% of origins.</caption>
     </table>
   </div>
 
@@ -389,10 +389,10 @@ footer p{font-size:.85rem;color:var(--ink-3);max-width:var(--measure)}
     <table>
       <thead><tr><th>Aggregation level</th><th class="n">n</th><th class="n">Accuracy</th><th class="n">Within 10%</th><th class="n">MAE</th><th class="n">nRMSE</th></tr></thead>
       <tbody>
-        <tr><td>District × season</td><td class="n">1,246</td><td class="n">91.52%</td><td class="n">70.4%</td><td class="n">305.5</td><td class="n">11.15%</td></tr>
-        <tr><td>Climate zone × season</td><td class="n">156</td><td class="n">95.38%</td><td class="n">92.9%</td><td class="n">175.8</td><td class="n">5.86%</td></tr>
-        <tr><td>National × season</td><td class="n">52</td><td class="n">96.13%</td><td class="n">98.1%</td><td class="n">158.1</td><td class="n">4.86%</td></tr>
-        <tr class="best"><td>National, both seasons</td><td class="n">26</td><td class="n">96.83%</td><td class="n">100%</td><td class="n">129.4</td><td class="n">3.93%</td></tr>
+        <tr><td>District × season</td><td class="n">1,236</td><td class="n">91.50%</td><td class="n">69.9%</td><td class="n">306.3</td><td class="n">11.15%</td></tr>
+        <tr><td>Climate zone × season</td><td class="n">156</td><td class="n">95.39%</td><td class="n">94.2%</td><td class="n">174.8</td><td class="n">5.81%</td></tr>
+        <tr><td>National × season</td><td class="n">52</td><td class="n">96.21%</td><td class="n">98.1%</td><td class="n">154.8</td><td class="n">4.77%</td></tr>
+        <tr class="best"><td>National, both seasons</td><td class="n">26</td><td class="n">96.89%</td><td class="n">100%</td><td class="n">127.0</td><td class="n">3.88%</td></tr>
       </tbody>
       <caption>nRMSE bands (Jamieson et al., 1991): &lt;10% excellent, 10–20% good, 20–30% fair, &gt;30% poor.</caption>
     </table>
@@ -401,7 +401,7 @@ footer p{font-size:.85rem;color:var(--ink-3);max-width:var(--measure)}
   <p>District errors are idiosyncratic, so they cancel when districts are combined — and <em>that they cancel</em> is direct evidence the district-level error is noise rather than bias. The national figure is also the more policy-relevant output: the project's motivation is agricultural planning, which is a national and zonal question.</p>
 
   <h3>Answers to the research questions</h3>
-  <p><strong>RQ1</strong> — 91.5% accuracy at district-season level (MAE 305.5 kg/ha, R² 0.721), rising to 96.8% for a national annual figure.</p>
+  <p><strong>RQ1</strong> — 91.5% accuracy at district-season level (MAE 306.3 kg/ha, R² 0.720), rising to 96.9% for a national annual figure.</p>
   <p><strong>RQ2</strong> — <strong>No.</strong> Seasonal weather adds no statistically significant predictive value beyond lagged yield. This survives the best free gauge-blended rainfall at 5.5 km, 22 agronomically-informed features, soil moisture, and 26 independent out-of-sample tests.</p>
   <p><strong>RQ3</strong> — Previous yield and its three-season moving average dominate. <em class="term">major_irrigation_share</em> ranks third for XGBoost, so the irrigation feature earns its place. Weather features rank low, consistent with RQ2.</p>
 </section>
@@ -499,7 +499,7 @@ footer p{font-size:.85rem;color:var(--ink-3);max-width:var(--measure)}
   <h2><span class="num">09</span>Where it stands</h2>
 
   <h3>Built</h3>
-  <p>22 source modules and 6,560 lines across collection, integration, cleaning, feature engineering, EDA, modelling, evaluation, and five dedicated investigation modules. 81 tests, including 16 that enforce the Scenario A leakage claim automatically rather than asserting it in prose. 23 commits, each recording what changed and why.</p>
+  <p>33 source modules and about 9,700 lines, grouped into data, features, models, evaluation, experiments and visualization, plus eight analysis notebooks that narrate the work over that code. 176 tests, including 18 that enforce the Scenario A leakage claim automatically rather than asserting it in prose.</p>
 
   <h3>Against the milestones</h3>
   <p><strong>Milestone 1</strong> (Week 4, 25%) — problem statement, data sources, methods, expected outputs and risks are all documented in far more depth than three pages will hold; the task is compression, not authoring.</p>
@@ -521,7 +521,7 @@ footer p{font-size:.85rem;color:var(--ink-3);max-width:var(--measure)}
 
 <footer>
   <div class="wrap">
-    <p>PaddyPredict · CS5998 Capstone Project · Figures generated by <em class="term">python -m src.metrics_report</em>, so this record and the code cannot drift apart. All metrics from rolling-origin backtesting over 26 origins, 1995–2020.</p>
+    <p>PaddyPredict · CS5998 Capstone Project · Figures generated by <em class="term">python -m src.evaluation.metrics</em>, so this record and the code cannot drift apart. All metrics from rolling-origin backtesting over 26 origins, 1995–2020.</p>
   </div>
 </footer>
 

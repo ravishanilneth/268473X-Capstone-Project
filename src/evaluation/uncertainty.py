@@ -72,7 +72,7 @@ fails**, because that column is what sets the publication horizon.
 
 Run directly::
 
-    python -m src.uncertainty
+    python -m src.evaluation.uncertainty
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def load_chains() -> pd.DataFrame:
     path = resolve("tables") / "horizon_chains.csv"
     if not path.exists():
         raise FileNotFoundError(
-            f"{path} is missing - run `python -m src.horizon_study`.")
+            f"{path} is missing - run `python -m src.evaluation.horizon`.")
     chains = pd.read_csv(path)
     chains["residual"] = chains["forecast"] - chains["actual"]
     return chains

@@ -202,13 +202,40 @@ print(f"\\nExcluded from modelling: {int(flagged.invalid_row.sum())} of {len(fla
         ("md", """These three rules are narrow on purpose. They remove records the source
 **cannot have measured**, not records that are merely extreme.
 
-An earlier experiment removed statistical outliers by z-score and accuracy got
-*worse*: Hambantota's high yields and the post-war recovery in the north are
-real agronomy, and cutting them gave the model a narrower picture of how paddy
-behaves. The distinction is recorded in `docs/DECISIONS.md` D-21.
+An earlier experiment removed statistical outliers by z-score instead. It is
+worth seeing the result rather than taking the rule on trust.
 
 The carried-forward rule matters most. Those rows flatter any persistence
 baseline, because persistence predicts a repeated figure exactly."""),
+        ("code", '''outliers = pd.read_csv(resolve("tables") / "outlier_experiment.csv")
+test = (outliers[outliers.split == "test"]
+        .pivot_table(index="treatment", columns="model", values="mae")
+        .round(1))
+baseline_row = test.loc["none (current)"]
+print(test.to_string())
+print("\\nChange against keeping every row (negative = better):")
+print((test - baseline_row).round(1).to_string())'''),
+        ("md", """Read the second table carefully, because it does not say what a tidy story
+would want it to say.
+
+**Dropping** rows is unhelpful and inconsistent. Every drop rule makes linear
+regression worse; several make random forest better and XGBoost worse. Nothing
+agrees across models, which is the signature of noise rather than a real
+improvement. `drop extreme level` — removing Hambantota's high yields and the
+post-war northern recovery — is worse for all three, because those are real
+agronomy and cutting them gives the model a narrower picture of how paddy
+behaves.
+
+**Winsorising** the training target at 1–99% does help all three, by about 1%.
+It is reported as an ablation rather than adopted: these are single-split test
+figures, a ~1% gain is well inside the spread the rolling-origin backtest shows
+between configurations, and it is not worth buying with a transformation of the
+target that every later result would then have to account for.
+
+This is why the cleaning rules in this notebook test *impossibility*, not
+*unusualness* — they remove 26 records the source cannot have measured, and
+nothing that is merely extreme. The reasoning is recorded in
+`docs/DECISIONS.md` D-21."""),
         ("code", '''integrated = pd.read_csv(resolve("interim") / "integrated_panel.csv")
 print(f"Integrated panel: {len(integrated):,d} rows x {integrated.shape[1]} columns")
 print(f"Join key: district x year x season — unique: "
@@ -1040,7 +1067,26 @@ absorbs exactly.
 
 That the arithmetic comes out as predicted is weak evidence the harness is
 sound. It is still evidence."""),
-        ("md", """## 2. Does weather help?
+        ("md", """### What forecasting early costs
+
+Before weather, one thing has to be priced. Scenario B stands *after* harvest
+and is allowed this season's extent and full-season weather; Scenario A stands
+at the mid-season cut-off and is not. The gap between them is what issuing the
+forecast early costs."""),
+        ("code", '''scenario = pd.read_csv(resolve("tables") / "scenario_a_vs_b.csv")
+print(scenario.round(1).to_string(index=False))
+print(f"\\nMean cost of forecasting early: "
+      f"{scenario.cost_of_forecasting_early.mean():.1f} kg/ha "
+      f"({scenario.pct_cost.mean():.1f}%)")'''),
+        ("md", """**2–6%**, which is strikingly cheap. Knowing the whole season's weather and the
+actual harvested extent is worth only a few percent over standing halfway
+through with neither.
+
+That is a result in its own right, and it is the first warning that weather is
+going to disappoint: if a model that *knows* the full season's weather is
+barely better, a model that has to guess at it cannot gain much.
+
+## 2. Does weather help?
 
 This is RQ2, and the answer is the most uncomfortable finding in the project.
 The ablation withholds every weather column and compares."""),
@@ -1055,18 +1101,64 @@ confidence interval spans zero.
 So the honest statement is: *local weather up to the cut-off does not measurably
 improve mean district-season accuracy*. Not "weather does not matter for paddy".
 
-The distinction is the subject of a separate line of work, and it resolves into
-three parts:
+The distinction matters, and a separate line of work resolves it. Start with
+where the model actually fails: split each season into *extreme* and *normal*
+on one weather variable at a time, and compare the error."""),
+        ("code", '''tails = pd.read_csv(resolve("tables") / "weather_error_by_extremity.csv")
+shown = tails[["feature", "knowable_at_cutoff", "n_extreme", "mae_extreme",
+               "mae_normal", "pct_worse", "ci_low", "ci_high", "significant"]]
+print(shown.round(1).to_string(index=False))'''),
+        ("code", '''fig, ax = plt.subplots(figsize=(8.5, 3.4))
+order = tails.sort_values("pct_worse")
+colours = ["#b5502f" if not k else "#1d6b5a" for k in order.knowable_at_cutoff]
+ax.barh(order.feature, order.pct_worse, color=colours, alpha=.9)
+ax.set_xlabel("% worse MAE in extreme seasons than normal ones")
+ax.set_title("Green = knowable at the cut-off.  Red = falls after it.")
+plt.tight_layout(); plt.show()'''),
+        ("md", """This is the heart of it. Error rises by up to **61%** in the most unusual
+seasons — weather matters enormously when it goes wrong.
 
-- in the **tails** weather matters enormously — error rises 53-61% in the most
-  unusual seasons;
-- but the damaging part of the season falls **after** the cut-off, so the
-  forecast cannot see it;
-- a climate index *can* partly see it (NINO3.4 against post-cut-off rainfall,
-  r = -0.516) but the signal is national and the record is 26 origins, which is
-  not enough to improve a district forecast.
+But look at the colour. Every one of the damaging variables is **red**: late
+rainfall, total post-cut-off rain, heavy-rain days after the cut-off. They fall
+in the half of the season the forecast cannot see. The one green variable,
+maximum daily rainfall up to the cut-off, raises error by 22.5% with a
+confidence interval spanning zero.
 
-Adding more weather carriers was tested directly and made things **worse**."""),
+So weather does not fail to matter. It matters, and it arrives too late."""),
+        ("md", """### Could a climate index see the part that arrives too late?
+
+Notebook 03 established that it can, for Maha: NINO3.4 at the cut-off
+correlates with post-cut-off rainfall at r = −0.516. The question here is
+whether that converts into accuracy."""),
+        ("code", '''ablation = pd.read_csv(resolve("tables") / "enso_ablation.csv")
+print(ablation[ablation.model == "ENSEMBLE"][["arm", "features", "n", "mae", "r2"]]
+      .round(2).to_string(index=False))
+
+seasonal = pd.read_csv(resolve("tables") / "enso_ablation_by_season.csv")
+print("\\nENSO added on top of weather, by season:\\n")
+print(seasonal[seasonal.season != "pooled"][
+      ["model", "season", "delta_mae", "ci_low", "ci_high", "significant"]]
+      .round(2).to_string(index=False))'''),
+        ("md", """All four arms land within about 1.5 kg/ha of each other. At the ensemble
+level the effect of adding ENSO is **−0.2 kg/ha in Maha and +0.1 in Yala**,
+both intervals tight around zero — this is not an inconclusive test, it is a
+clear null.
+
+One of the fifteen season-level comparisons is significant: ENSO makes
+`xgboost_mae` **worse** in Yala, by 6.8 kg/ha. One significant result in
+fifteen, in the wrong direction, in the season where notebook 03 showed ENSO
+has no grip on the rainfall either. That is what chance looks like, and it
+would be dishonest to quote it as evidence of anything.
+
+The chain is: ENSO predicts the late rain, the late rain is what damages
+yield — and yet ENSO does not predict yield.
+
+The signal is national while the forecast is per-district, and 26 origins is
+not enough to fit around it. The test was pre-registered (D-29) with its
+threshold set in advance, which is what makes reporting the null result
+honest rather than a discarded experiment.
+
+### What about simply using more weather?"""),
         ("code", '''dilution = pd.read_csv(resolve("tables") / "weather_dilution.csv")
 print(dilution.round(2).to_string(index=False))'''),
         ("md", """More weather columns, monotonically worse in exactly the seasons weather should
@@ -1076,7 +1168,26 @@ inputs are most extreme.
 
 One weather member is kept in the ensemble. That is a deliberate, tested
 position rather than an omission."""),
-        ("md", """## 3. The ensemble
+        ("md", """## 3. Tuning, then the ensemble
+
+Hyperparameters are tuned on the validation block only — never on test, and
+never on the stress-test years."""),
+        ("code", '''trace = pd.read_csv(resolve("tables") / "tuning_trace.csv")
+fig, axes = plt.subplots(1, trace.model.nunique(), figsize=(4.4 * trace.model.nunique(), 3),
+                         sharey=False)
+for ax, (name, block) in zip(np.atleast_1d(axes), trace.groupby("model")):
+    ranked = block.validation_mae.sort_values().reset_index(drop=True)
+    ax.plot(ranked.index, ranked, color="#1d6b5a", lw=1.6)
+    ax.axhline(ranked.iloc[0], color="#b5502f", ls="--", lw=1)
+    ax.set_title(f"{name}  ({len(block)} configurations)", fontsize=9.5)
+    ax.set_xlabel("configuration, ranked"); ax.set_ylabel("validation MAE")
+plt.tight_layout(); plt.show()
+
+print(trace.groupby("model").validation_mae.agg(["count", "min", "max"]).round(1).to_string())
+print("\\nThe spread between the best and worst configuration is modest — tens")
+print("of kg/ha against an MAE above 370. Tuning is worth doing and is not")
+print("where the accuracy comes from.")'''),
+        ("md", """### The ensemble
 
 Twelve model families were fitted and the combination searched over them."""),
         ("code", '''alt = pd.read_csv(resolve("tables") / "alt_models_summary.csv")
@@ -1139,10 +1250,45 @@ axes[1].axvline(0, color="#b5502f", lw=1)
 axes[1].set_xlabel("forecast - recorded, kg/ha"); axes[1].set_title("Error distribution")
 plt.tight_layout(); plt.show()
 
-print(f"Positive bias of {error.mean():+.0f} kg/ha: the model slightly over-forecasts.")
-print("It is small against an MAE of 306 but it is systematic, and it is")
-print("reported rather than centred away.")'''),
-        ("md", """## Accuracy depends on what you aggregate to
+print(f"Mean error (forecast - recorded) is {error.mean():+.0f} kg/ha, so the")
+print("model slightly UNDER-forecasts: on average it predicts about 50 kg/ha")
+print("below what was recorded.")
+print("\\nIt is small against an MAE of 306, and it is the direction the")
+print("change-target design would predict — a rising series anchored on last")
+print("season lags it slightly. It is reported rather than centred away,")
+print("because a correction fitted on the backtest would not be available at")
+print("forecast time.")'''),
+        ("md", """## Is 306 kg/ha good?
+
+An MAE means nothing without something to compare it against. The baseline
+answers "better than the obvious rule?". This answers the harder question:
+**how much of the remaining error is reducible at all?**
+
+The test is a cheating oracle — a forecast given perfect foreknowledge of the
+national signal for the season it is predicting, which no real forecast could
+ever have."""),
+        ("code", '''oracle = pd.read_csv(resolve("tables") / "ceiling_oracle.csv")
+print(oracle.round(1).to_string(index=False))'''),
+        ("md", """The model **matches the oracle** — 305.1 against 307.1 kg/ha on identical rows.
+Knowing the national signal in advance, perfectly, buys nothing.
+
+That is not the signature of an under-fitted model. It says the error that
+remains is not a national or seasonal effect the model is missing; it is
+district-level idiosyncrasy. The next table measures how much of the variation
+is of that kind."""),
+        ("code", '''noise = pd.read_csv(resolve("tables") / "ceiling_noise.csv")
+print(noise.to_string(index=False))
+print("\\nAbout two thirds of the year-to-year movement in a district is")
+print("idiosyncratic — it does not co-move with other districts in the same")
+print("season. Local hydrology, pests, and sampling variation in the")
+print("crop-cutting survey itself are not forecastable from any national")
+print("signal, and they put a floor under the error.")'''),
+        ("md", """This is the most defensible thing to say about the headline number: it is
+close to what the data permits, not close to what a better algorithm would
+achieve. A reviewer asking "why not try deep learning?" is answered here rather
+than by trying it.
+
+## Accuracy depends on what you aggregate to
 
 The same forecasts, scored at four levels. This is the single most important
 table for anyone deciding whether the system is usable."""),
@@ -1155,7 +1301,41 @@ recorded value in **100%** of seasons.
 District errors are partly independent, so they cancel on aggregation. The
 practical reading: this system is dependable for national planning and
 indicative at district level — which is exactly how the app labels it."""),
-        ("md", """## How far ahead it still works
+        ("md", """## Where it fails
+
+An average hides the cases a user would actually be misled by."""),
+        ("code", '''by_district = pd.read_csv(resolve("tables") / "error_by_district.csv")
+ranked = by_district.sort_values("mae")
+
+fig, ax = plt.subplots(figsize=(9, 5))
+colour = {"Wet": "#2a6f97", "Intermediate": "#c2683a", "Dry": "#9b7a2f"}
+ax.barh(ranked.district, ranked.mae, color=[colour[z] for z in ranked.climate_zone], alpha=.9)
+ax.axvline(306.31, color="#b5502f", ls="--", lw=1.2)
+ax.text(306.31, -0.8, " overall MAE", color="#b5502f", fontsize=8)
+ax.set_xlabel("MAE, kg/ha")
+ax.set_title("Forecast error by district")
+plt.tight_layout(); plt.show()
+
+print(ranked[["district", "climate_zone", "n", "mae", "baseline_mae", "skill"]]
+      .tail(5).round(2).to_string(index=False))'''),
+        ("code", '''zone = pd.read_csv(resolve("tables") / "error_by_zone_season.csv")
+print(zone.round(2).to_string(index=False))'''),
+        ("md", """The worst districts are the **small, conflict-affected northern ones** —
+Jaffna, Mullaitivu, Mannar, Vavuniya — plus Nuwara Eliya, which is high-altitude
+and agronomically unlike everywhere else. These are exactly the districts with
+the shortest and most interrupted records, so there is least history to learn
+from.
+
+Note that skill stays positive in almost all of them: the model is still better
+than the naive rule there, it is just working on a harder problem. The one
+place skill nearly vanishes is **Wet-zone Maha** (1.6%), where rainfed
+cultivation makes the season genuinely less predictable.
+
+A user should read a Jaffna forecast with roughly three times the caution of a
+Kurunegala one, and the interval in the application carries that difference
+rather than quoting one error everywhere.
+
+## How far ahead it still works
 
 Skill against a naive forecast, by how many seasons ahead."""),
         ("code", '''skill = pd.read_csv(resolve("tables") / "horizon_skill.csv")
@@ -1253,7 +1433,28 @@ models rather than the quantity being permuted.)
 What is left is a recent-average term, a change term, irrigation share and
 district identity. The ensemble is reading a district's trajectory and its
 water regime."""),
-        ("md", """## Per-model: SHAP on the tree member"""),
+        ("md", """## Per-model: two methods, two model families
+
+RQ3 asks which features contribute most. Permutation importance is run on the
+linear and tree models separately, because they are capable of attributing
+differently and an agreement between them is worth more than either alone."""),
+        ("code", '''rq3 = {}
+for name in ("linear_regression", "xgboost"):
+    rq3[name] = pd.read_csv(
+        resolve("tables") / f"rq3_permutation_importance_{name}.csv")
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+for ax, (name, table) in zip(axes, rq3.items()):
+    top = table.nlargest(8, "importance").iloc[::-1]
+    ax.barh(top.feature, top.importance, xerr=top["std"], color="#1d6b5a",
+            alpha=.85, error_kw={"lw": .7, "ecolor": "#888"})
+    ax.set_title(name.replace("_", " "), fontsize=10)
+    ax.set_xlabel("increase in MAE when permuted, kg/ha")
+plt.tight_layout(); plt.show()
+
+for name, table in rq3.items():
+    print(f"{name:20} " + ", ".join(table.nlargest(4, "importance").feature))'''),
+        ("md", """## SHAP on the tree member"""),
         ("code", '''shap_values = pd.read_csv(resolve("tables") / "rq3_shap_xgboost.csv")
 print(shap_values.head(12).round(2).to_string(index=False))
 
@@ -1332,6 +1533,151 @@ nothing about the model at all."""),
     ])
 
 
+def build_09() -> None:
+    write("09_forecasting.ipynb", [
+        ("md", """# 09 — The forecast
+
+Everything before this measured the model on seasons that have already
+happened. This notebook is the product: the forecasts the system actually
+publishes, how far they go, and what is attached to each one so a reader knows
+how much to trust it.
+
+It is also where the two horizon constants come from, and why they differ."""),
+        ("code", BOOTSTRAP),
+        ("code", '''from src.forecast import MEASURED_HORIZON, PUBLISH_HORIZON, horizon_band
+
+horizon = pd.read_csv(resolve("tables") / "forecast_horizon.csv")
+print(f"{len(horizon)} published forecasts, "
+      f"{horizon.seasons_ahead.min()}-{horizon.seasons_ahead.max()} seasons ahead")
+print(f"Seasons covered: "
+      f"{sorted(set(zip(horizon.season, horizon.year)))[:3]} ... "
+      f"{sorted(set(zip(horizon.season, horizon.year)))[-1]}")
+horizon.head(3)[["district", "season", "year", "prev_yield", "forecast_kg_ha",
+                 "lower_kg_ha", "upper_kg_ha", "seasons_ahead", "band"]].round(0)'''),
+        ("md", """Each row carries a point forecast, an **80% interval**, how many seasons ahead
+it is, and a band label. Nothing is published as a bare number."""),
+        ("code", '''detail = horizon.assign(width=horizon.upper_kg_ha - horizon.lower_kg_ha)
+summary = (detail.groupby(["seasons_ahead", "season", "year", "band"])
+           .agg(districts=("district", "size"),
+                mean_forecast=("forecast_kg_ha", "mean"),
+                mean_interval_width=("width", "mean"),
+                expected_mae=("expected_mae_kg_ha", "first"),
+                measured_coverage=("interval_coverage", "first"))
+           .reset_index())
+summary["measured_coverage"] = (100 * summary.measured_coverage).round(1)
+print(summary.round({"mean_forecast": 0, "mean_interval_width": 0,
+                     "expected_mae": 1}).to_string(index=False))'''),
+        ("md", """Three things move together as the horizon lengthens: the expected error rises
+(275 → 390 kg/ha), the interval widens to match (851 → 1,176 kg/ha), and the
+measured coverage of that interval slips below its nominal 80%.
+
+The band label changes too — the first year is served as a **Forecast**,
+anything beyond it as an **Outlook**. All of it is shown rather than smoothed
+over, because a forecast four years out that looks exactly like one six months
+out is misleading by presentation alone."""),
+        ("md", """## Why the horizon stops where it does
+
+Two constants, and they are deliberately different."""),
+        ("code", '''print(f"MEASURED_HORIZON  {MEASURED_HORIZON} steps   — how far the backtest scores")
+print(f"PUBLISH_HORIZON   {PUBLISH_HORIZON} steps   — how far the system will serve")
+print(f"                  (~{PUBLISH_HORIZON // 2} years beyond the last published season)\\n")
+
+skill = pd.read_csv(resolve("tables") / "horizon_skill.csv")
+cov = pd.read_csv(resolve("tables") / "interval_coverage.csv").query("level == 0.8")
+
+fig, ax = plt.subplots(figsize=(10, 3.4))
+ax.bar(skill.seasons_ahead, skill.skill_pct, color="#1d6b5a", alpha=.7,
+       label="skill over naive, %")
+twin = ax.twinx()
+twin.plot(cov.seasons_ahead, 100 * cov.realtime, "o-", color="#b5502f",
+          label="real-time interval coverage, %")
+twin.axhline(80, color="#b5502f", ls="--", lw=1)
+twin.axhline(70, color="#999", ls=":", lw=1)
+ax.axvline(PUBLISH_HORIZON + .5, color="#333", lw=1.4)
+ax.text(PUBLISH_HORIZON + .7, ax.get_ylim()[1] * .8, "publish\\nhorizon", fontsize=8)
+ax.set_xlabel("seasons ahead"); ax.set_ylabel("skill, %")
+twin.set_ylabel("coverage, %")
+ax.legend(loc="upper left", frameon=False, fontsize=8)
+twin.legend(loc="lower left", frameon=False, fontsize=8)
+plt.tight_layout(); plt.show()'''),
+        ("md", """Skill — the green bars — does not decay. The model still beats a naive
+forecast eight and more seasons out, because it is mostly exploiting a
+district's level and trend, and those persist.
+
+Coverage — the orange line — does. An 80% interval that actually contains the
+outcome 75% of the time is tolerable; one that contains it 68% of the time is
+not an 80% interval, and publishing it would be a false promise.
+
+So the system **measures** as far as the backtest supports and **publishes**
+only as far as its intervals hold. The cut is derived from this figure, not
+chosen: `PUBLISH_HORIZON` is computed from the coverage table at import time,
+against a tolerance of 10 percentage points."""),
+        ("md", """## The track record behind the forecast
+
+The same model, run as it would have been run at the time, on seasons whose
+outcomes are now known."""),
+        ("code", '''past = pd.read_csv(resolve("tables") / "past_predictions.csv")
+print(f"{len(past):,d} hindcasts, origins {past.origin.min()}-{past.origin.max()}")
+print(f"Stress-test rows (2021+): {int(past.stress_year.sum())}\\n")
+
+district = "Kurunegala"
+for season in ("Maha", "Yala"):
+    block = past[(past.district == district) & (past.season == season)]
+    print(f"{district} {season}: MAE {abs(block.predicted - block.actual).mean():.0f} kg/ha "
+          f"over {len(block)} seasons")'''),
+        ("code", '''fig, ax = plt.subplots(figsize=(11, 3.6))
+block = past[(past.district == district) & (past.season == "Yala")].sort_values("origin")
+ax.plot(block.origin, block.actual, color="#1d6b5a", lw=2, marker="o", ms=4,
+        label="recorded")
+ax.plot(block.origin, block.predicted, color="#b5502f", lw=1.6, ls="--",
+        marker="s", ms=3.5, label="the model, run at the time")
+
+future = horizon[(horizon.district == district) & (horizon.season == "Yala")]
+if len(future):
+    ax.errorbar(future.year, future.forecast_kg_ha,
+                yerr=[future.forecast_kg_ha - future.lower_kg_ha,
+                      future.upper_kg_ha - future.forecast_kg_ha],
+                fmt="D", color="#2a6f97", ms=6, capsize=3, label="forecast, 80% interval")
+ax.set_ylabel("kg/ha"); ax.legend(frameon=False, fontsize=8)
+ax.set_title(f"{district} Yala — hindcast, record, and what the system now forecasts")
+plt.tight_layout(); plt.show()'''),
+        ("md", """This is the chart the application serves, and the reason it serves three
+series rather than one. A forecast shown alone invites the reader to trust it;
+a forecast shown against the model's own track record on the same district lets
+them judge it.
+
+## What the application does with all this"""),
+        ("code", '''served = horizon[["district", "season", "year", "forecast_kg_ha", "lower_kg_ha",
+                  "upper_kg_ha", "expected_accuracy_pct", "interval_coverage",
+                  "band", "member_spread"]]
+print(served.head(6).round(1).to_string(index=False))
+print("\\nEvery column here appears on screen:")
+print("  forecast + interval        the number and its range")
+print("  expected_accuracy_pct      measured, at this horizon, not overall")
+print("  interval_coverage          how often this interval has actually held")
+print("  band                       Forecast / Outlook — how far out it is")
+print("  member_spread              how much the four members disagree")'''),
+        ("md", """`member_spread` is worth a note. It is **not** an uncertainty estimate and the
+application does not present it as one — four models trained on the same data
+agreeing tells you they share assumptions, not that they are right. The
+calibrated interval is the uncertainty estimate; the spread is a diagnostic."""),
+        ("md", """### What this tells us
+
+The system publishes **8 seasons ahead**, about four years, and stops there
+because that is where its intervals stop holding — not because of the data
+ending or a round number.
+
+Everything a user sees is measured rather than assumed: the accuracy figure is
+for that horizon specifically, the interval is calibrated on real-time
+residuals, and the track record is the same model run as it would have been run
+at the time. The system's own limits are part of its output.
+
+That is the whole argument of the project in one notebook. The forecast is
+modest — single-digit improvement over a three-season average — and it is
+honest about being modest, which is what makes it usable for planning."""),
+    ])
+
+
 if __name__ == "__main__":
     print("building notebooks")
     build_01()
@@ -1342,3 +1688,4 @@ if __name__ == "__main__":
     build_06()
     build_07()
     build_08()
+    build_09()

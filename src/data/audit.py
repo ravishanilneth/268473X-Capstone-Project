@@ -12,7 +12,7 @@ daily series - so a shared bug cannot make both sides agree.
 
 Run directly::
 
-    python -m src.audit
+    python -m src.data.audit
 """
 
 from __future__ import annotations

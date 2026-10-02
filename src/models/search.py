@@ -23,7 +23,7 @@ origin, exactly as in ``src/backtest.py``. Nothing here is selected on the
 
 Run directly::
 
-    python -m src.search
+    python -m src.models.search
 """
 
 from __future__ import annotations

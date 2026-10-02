@@ -25,7 +25,7 @@ actually performed in past El Nino and La Nina years?
 
 Run directly::
 
-    python -m src.enso_study
+    python -m src.experiments.enso_study
 """
 
 from __future__ import annotations
@@ -78,7 +78,7 @@ def enriched() -> pd.DataFrame:
     path = resolve("interim") / "enso_seasonal.csv"
     if not path.exists():
         raise FileNotFoundError(
-            f"{path} is missing - run `python -m src.enso` first.")
+            f"{path} is missing - run `python -m src.data.enso` first.")
     enso = pd.read_csv(path)
     numeric = ["year", "season"] + [c for c in enso.columns
                                     if c.startswith(("x_enso", "xs_enso"))]

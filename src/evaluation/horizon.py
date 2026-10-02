@@ -34,7 +34,7 @@ Each step is then scored against what was actually recorded. Nothing from year
 
 Run directly::
 
-    python -m src.horizon_study
+    python -m src.evaluation.horizon
 """
 
 from __future__ import annotations

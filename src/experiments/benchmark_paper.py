@@ -47,7 +47,7 @@ than on test labels.
 
 Run directly::
 
-    python -m src.benchmark_paper
+    python -m src.experiments.benchmark_paper
 """
 
 from __future__ import annotations

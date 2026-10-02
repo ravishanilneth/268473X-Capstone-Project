@@ -21,7 +21,7 @@ Four tests, each capable of exposing a specific class of defect:
 
 Run directly::
 
-    python -m src.ceiling
+    python -m src.evaluation.ceiling
 """
 
 from __future__ import annotations

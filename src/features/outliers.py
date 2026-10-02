@@ -23,7 +23,7 @@ so the numbers stay comparable with the headline results.
 
 Run directly::
 
-    python -m src.outliers
+    python -m src.features.outliers
 """
 
 from __future__ import annotations

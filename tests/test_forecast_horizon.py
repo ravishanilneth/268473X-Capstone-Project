@@ -57,7 +57,7 @@ def test_the_published_horizon_is_derived_from_interval_coverage():
 
     path = resolve("tables") / "interval_coverage.csv"
     if not path.exists():
-        pytest.skip("run `python -m src.uncertainty`")
+        pytest.skip("run `python -m src.evaluation.uncertainty`")
     recomputed = publish_horizon(pd.read_csv(path), tolerance=COVERAGE_TOLERANCE)
     assert recomputed == PUBLISH_HORIZON
 

@@ -6,7 +6,7 @@ diagram doubles as a map of the repository.
 
 Run directly::
 
-    python -m src.architecture
+    python -m src.visualization.architecture
 """
 
 from __future__ import annotations

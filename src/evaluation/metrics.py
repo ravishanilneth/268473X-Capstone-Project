@@ -26,7 +26,7 @@ crop-yield literature, and nRMSE carries an established interpretation scale
 
 Run directly::
 
-    python -m src.metrics_report
+    python -m src.evaluation.metrics
 """
 
 from __future__ import annotations

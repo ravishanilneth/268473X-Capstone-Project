@@ -42,7 +42,7 @@ split.
 
 Run directly::
 
-    python -m src.alt_models
+    python -m src.experiments.alt_models
 """
 
 from __future__ import annotations

@@ -19,7 +19,7 @@ from src.data.preprocessing import clean_dcs_panel
 PANEL_PATH = resolve("interim") / "integrated_panel.csv"
 requires_panel = pytest.mark.skipif(
     not PANEL_PATH.exists(),
-    reason="integrated panel not built - run `python -m src.preprocessing`",
+    reason="integrated panel not built - run `python -m src.data.preprocessing`",
 )
 
 

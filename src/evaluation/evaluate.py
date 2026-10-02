@@ -10,7 +10,7 @@ separately and were never used to select anything.
 
 Run directly::
 
-    python -m src.evaluate
+    python -m src.evaluation.evaluate
 """
 
 from __future__ import annotations

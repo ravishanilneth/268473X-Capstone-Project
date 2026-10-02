@@ -37,7 +37,7 @@ decide what changes later.
 
 Run directly::
 
-    python -m src.weather_value
+    python -m src.experiments.weather_value
 """
 
 from __future__ import annotations

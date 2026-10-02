@@ -14,7 +14,7 @@ area-weighted mean of its overlapping cells (see :mod:`src.spatial`).
 
 Run directly::
 
-    python -m src.data_collection power     # fill the cell cache, build district series
+    python -m src.data.power power     # fill the cell cache, build district series
 """
 
 from __future__ import annotations

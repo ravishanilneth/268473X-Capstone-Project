@@ -15,7 +15,7 @@ scenario is later built.
 
 Run directly::
 
-    python -m src.preprocessing
+    python -m src.data.preprocessing
 """
 
 from __future__ import annotations

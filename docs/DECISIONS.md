@@ -49,7 +49,7 @@ zone, agro-ecological region code, and its own mean annual rainfall per region.
 Districts straddle zones, because the Department's classification is
 sub-district. Rather than hide that, each district gets both a dominant
 `climate_zone` *and* explicit `wet/intermediate/dry_zone_share` values,
-computed by the same lattice method used for grid cells (`src/spatial.py`).
+computed by the same lattice method used for grid cells (`src/data/spatial.py`).
 Result: Wet 8, Intermediate 4, Dry 13, all 25 districts matched.
 
 **The quantified POWER bias (a headline validation finding for the report).**
@@ -103,7 +103,7 @@ exactly the signal RQ2 exists to measure.
 **Decision.** Each district is represented by *every* MERRA-2 cell overlapping
 it, weighted by the share of the district that cell covers. Overlap is measured
 by laying a 0.05° lattice over the district polygon and counting in-polygon
-points per cell (`src/spatial.py`). Boundaries are geoBoundaries gbOpen LKA
+points per cell (`src/data/spatial.py`). Boundaries are geoBoundaries gbOpen LKA
 ADM2 (2017, ODbL 1.0). Point-in-polygon is plain ray casting, so no GIS
 dependency is added.
 
@@ -213,7 +213,7 @@ disappearing.
 ## D-08 — Both weather aggregation windows are computed upstream of any scenario
 **Date:** 2026-09-13
 
-**Decision.** `src/preprocessing.py` emits every weather feature twice —
+**Decision.** `src/data/preprocessing.py` emits every weather feature twice —
 `*_season` over the full cultivation window and `*_cutoff` over the window
 truncated at the mid-season cut-off — and commits to neither.
 
@@ -376,7 +376,7 @@ supplementary rain adds flood and lodging risk rather than relieving stress.
 A single linear coefficient averages the two halves of that inverted-U toward
 zero, which is one reason the first feature set found nothing.
 
-**Step 2 — build features that can express it.** `src/weather_features.py`
+**Step 2 — build features that can express it.** `src/features/weather.py`
 adds growth-stage monthly bins, maximum dry-spell length, heavy-rain-day and
 heat-stress-day counts, growing degree days, diurnal range, rainfall
 concentration, squared (centred) rainfall for the inverted-U, and explicit
@@ -476,7 +476,7 @@ long before it is misled by age.
 
 **Decision.** Train on all available history. The conflict period is handled by
 the flags and missingness treatment already in place (D-07), not by deletion —
-consistent with the finding in `src/outliers.py` that removing difficult data
+consistent with the finding in `src/features/outliers.py` that removing difficult data
 degrades performance rather than improving it.
 
 ---
@@ -787,7 +787,7 @@ district-constant variable is redundant.
 
 **What this adds up to.** These were the three strongest remaining candidates.
 All are null, and each null has a mechanism rather than a shrug. Combined with
-the oracle bound in `src/ceiling.py`, the case that district-level error is at
+the oracle bound in `src/evaluation/ceiling.py`, the case that district-level error is at
 an information limit rather than a modelling limit is now about as strong as
 this dataset can make it.
 
@@ -817,7 +817,7 @@ exist. That window is the system's entire purpose, and it recurs twice a year.
 **What was needed.** Three changes, all small:
 
 * `config.yaml` period extended to 2026.
-* `src/chirps.py` made incremental - it now fetches only the missing tail and
+* `src/data/chirps.py` made incremental - it now fetches only the missing tail and
   appends, rather than re-downloading four decades to gain one year. CHIRPS now
   runs to 2026-08-31, covering the Yala 2026 cut-off of 31 July.
 * `src/forecast.py` appends a stub row per pending district-season with an empty
@@ -870,15 +870,15 @@ and the result was *worse* accuracy: the model had been given a narrower,
 less representative picture of how paddy actually behaves.
 
 **Records the source did not measure are a different matter.** Three classes
-qualify, implemented in `src/preprocessing.flag_invalid_rows`:
+qualify, implemented in `src/data/preprocessing.flag_invalid_rows`:
 
 | Class | Rows | Why it is not an observation |
 |---|---|---|
 | `invalid_extent` | 2 | Harvested extent exceeds sown extent, which is impossible. Puttalam Maha 1983 records 19,763 ha harvested against 10,559 sown. |
-| `carried_forward` | 15 | Yield identical to the previous season to the kilogram. 85% fall in conflict-affected districts between 1988 and 2009, where crop-cutting surveys could not be run and the previous estimate appears to have been repeated. |
+| `carried_forward` | 15 | Yield identical to the previous season to the kilogram. 87% fall in conflict-affected districts between 1981 and 2009, where crop-cutting surveys could not be run and the previous estimate appears to have been repeated. |
 | `negligible_extent` | 9 | Fewer than 100 harvested hectares. A district average computed from 11 ha is not the same quantity as one computed from 60,000 ha. |
 
-Twenty-six rows in total, about 2% of the modelling frame. They are flagged in
+Twenty-six rows in total, about 1% of the panel. They are flagged in
 the panel rather than deleted, so they remain visible in coverage reporting,
 and excluded in `build_modelling_frame`.
 
@@ -987,10 +987,10 @@ alternatives were tried on equal terms. The ensemble won.
 ## D-23 — Twelve further model families tried; none beats the ensemble, and one comparison was wrong
 
 The instruction was to fit other suitable models and check the measurements.
-`src/search.py` already covered sixteen estimators, so this looked beyond that
+`src/models/search.py` already covered sixteen estimators, so this looked beyond that
 set rather than re-tuning inside it. Everything below runs on the identical
 rolling-origin protocol, origins 1995-2020, paired by origin, in
-`src/alt_models.py`.
+`src/experiments/alt_models.py`.
 
 ### What was added, and why each one
 
@@ -1099,7 +1099,7 @@ a coin flip, binomial p = 1.00.
 
 Twelve further model families, four ensemble-construction strategies and 22
 combinations produce no improvement that survives honest selection. Taken with
-the oracle bound in `src/ceiling.py` - a predictor handed the true yields of all
+the oracle bound in `src/evaluation/ceiling.py` - a predictor handed the true yields of all
 24 *other* districts in the same season achieves MAE 307.1, against this
 system's 305-306 using no future information - the conclusion is not that the
 right model has yet to be found. It is that the remaining error is the genuine
@@ -1115,7 +1115,7 @@ The deployed four-member ensemble stands unchanged.
 The horizon was capped at six seasons because that was as far as degradation
 had been measured. The question "why not further?" exposed a weaker answer than
 it looked: the cap was a property of the *experiment*, not of the forecast. So
-the experiment was rebuilt, extended, and committed as `src/horizon_study.py` —
+the experiment was rebuilt, extended, and committed as `src/evaluation/horizon.py` —
 it had previously been run ad hoc, which meant the published horizon rested on
 numbers nobody could reproduce.
 
@@ -1312,7 +1312,7 @@ weather is not collapsed across districts (within-season spread across districts
 **But weather was judged on mean error across 1,236 district-seasons, and its
 effect is a threshold.** Averaging over a mostly-ordinary sample dilutes a
 threshold to nothing. Grouped by how far each district-season sits from its own
-normal (`src/weather_value.py`, intervals resampling origins rather than rows):
+normal (`src/experiments/weather_value.py`, intervals resampling origins rather than rows):
 
 | Feature | Knowable at cut-off | MAE extreme | MAE normal | Change | 95% CI | Significant |
 |---|---|---|---|---|---|---|
@@ -1410,7 +1410,7 @@ justification for changing the interface.
 Split conformal prediction on the signed residual `forecast − actual`, from
 `reports/tables/horizon_chains.csv` — 7,198 out-of-sample predictions over 19
 origins and 16 steps, produced by the same chaining regimes the deployed system
-uses. Implemented in `src/uncertainty.py`.
+uses. Implemented in `src/evaluation/uncertainty.py`.
 
 **Signed rather than absolute**, because the residuals are strongly and
 increasingly biased: mean `forecast − actual` runs −51.8 at one season ahead to
@@ -1655,7 +1655,7 @@ uncertainty rather than on a hoped-for gain.
 
 ### Gate result — PASS, and by a wide margin
 
-Run with `python -m src.enso_study`; tables in `reports/tables/enso_gate.csv`
+Run with `python -m src.experiments.enso_study`; tables in `reports/tables/enso_gate.csv`
 and `enso_zubair_replication.csv`.
 
 **Primary comparison, as registered:** ENSO in the three months ending at the
@@ -1742,7 +1742,7 @@ behaviour toward zero. Two commitments hold regardless of how it comes out:
 - the deployed ensemble does not change unless the pre-registered primary
   comparison is significant;
 - `x_enso*` stays out of `"base + expanded + weather"` in
-  `src/search.py::feature_sets()` until then, so the control arm of the
+  `src/models/search.py::feature_sets()` until then, so the control arm of the
   experiment cannot be contaminated by the thing being tested.
 
 This is the first result in the project to open a *possible* route from weather
@@ -1833,7 +1833,7 @@ evidence yet for the dilution problem recorded in D-26.
 
 **Does not change:** the deployed ensemble, the feature sets used by
 `final_model`, or any published metric. `x_enso*` stays out of
-`"base + expanded + weather"` in `src/search.py::feature_sets()`, guarded by
+`"base + expanded + weather"` in `src/models/search.py::feature_sets()`, guarded by
 `test_production_feature_set_stays_free_of_enso`.
 
 **Does change the project's account of weather.** Before this, the honest
@@ -1852,7 +1852,7 @@ After it, the account is specific and defensible at three levels:
 That is a much stronger position than a bare null. It says what would have to
 be true for weather to help, and shows which of those conditions holds.
 
-**Kept for its own sake:** `src/enso.py` and `src/enso_study.py` stay in the
+**Kept for its own sake:** `src/data/enso.py` and `src/experiments/enso_study.py` stay in the
 repository. The analogue-year table is the direct answer to the question that
 prompted this work — El Niño years are *not* the model's bad years, and the
 error in them is a 156 kg/ha directional bias rather than inflated spread —
