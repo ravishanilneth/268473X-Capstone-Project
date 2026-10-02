@@ -28,8 +28,8 @@ temperature fields are smooth.
 
 Run directly::
 
-    python -m src.chirps                 # all districts, cached and resumable
-    python -m src.chirps Kurunegala      # one district
+    python -m src.data.chirps                 # all districts, cached and resumable
+    python -m src.data.chirps Kurunegala      # one district
 """
 
 from __future__ import annotations

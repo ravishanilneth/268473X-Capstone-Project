@@ -90,8 +90,8 @@ def flag_invalid_rows(panel: pd.DataFrame, *, verbose: bool = True) -> pd.DataFr
         1983 at 19,763 ha harvested against 10,559 sown, nearly double.
 
     ``carried_forward``
-        The yield is identical to the previous season to the kilogram. Thirteen
-        rows, 85% of them in conflict-affected districts between 1988 and 2009,
+        The yield is identical to the previous season to the kilogram. Fifteen
+        rows, 87% of them in conflict-affected districts between 1981 and 2009,
         where crop-cutting surveys could not be run and the previous estimate
         appears to have been repeated. These are not independent observations,
         and they flatter any persistence baseline, which predicts them exactly.

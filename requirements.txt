@@ -5,14 +5,18 @@
 # Data
 pandas
 numpy
+scipy
 openpyxl          # .xlsx reader for DCS downloads
 xlrd              # legacy .xls reader - older DCS sheets
-requests          # NASA POWER API client
+requests          # NASA POWER and ClimateSERV API clients
 PyYAML            # config.yaml
 
 # Modelling
 scikit-learn
 xgboost
+lightgbm
+catboost          # fitted in the model comparison; not an ensemble member
+statsmodels       # ARIMA, Holt and the mixed-effects comparisons
 joblib
 
 # Explainability
@@ -21,9 +25,16 @@ shap
 # Visualisation
 matplotlib
 seaborn
+altair            # the app's charts
 
 # Application
 streamlit
+
+# Notebooks
+jupyter
+nbformat          # notebooks/_build.py generates the notebooks
+nbconvert         # and executes them
+ipykernel
 
 # Testing
 pytest

@@ -21,7 +21,7 @@ scratch/
 
 # Derived, and cheap to rebuild offline from data/raw/ with no network access,
 # so committing it only bloats the repository. Rebuild with:
-#   python -m src.data_collection power
+#   python -m src.data.power   (and src.data.chirps, src.data.enso)
 data/interim/
 
 # The exploratory model grid (24 artefacts, ~24MB, mostly Random Forests at 500
