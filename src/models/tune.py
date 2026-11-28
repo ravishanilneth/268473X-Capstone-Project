@@ -2,7 +2,7 @@
 
 Selection uses the validation period (2013-2016) only. The test period
 (2017-2020) is never consulted while choosing anything - not the model, not its
-hyperparameters, not the target parameterisation. That is the whole point of
+hyperparameters, not the target parameterisation. That is the purpose of
 holding it back, and it is the difference between a reported test score and a
 number that has quietly been optimised against.
 

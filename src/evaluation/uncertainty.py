@@ -30,7 +30,7 @@ adding the stratum would halve n for no information.
 plain empirical quantile. With ~450 district-seasons per step the difference is
 small, but it is what makes this split conformal rather than "the quantiles of
 some residuals", and at national level with 19 origins it is what forces an
-honest refusal instead of a fabricated bound.
+explicit refusal instead of a fabricated bound.
 
 Why this is not leakage
 -----------------------
@@ -109,10 +109,10 @@ def conformal_bounds(residuals: np.ndarray, level: float) -> tuple[float, float,
     """Lower and upper residual quantiles, and whether they are estimable.
 
     Uses the conformal order statistic rather than an interpolated quantile.
-    With n calibration points the tightest honest two-sided bound needs the
+    With n calibration points the tightest valid two-sided bound needs the
     ``ceil((n+1)(1-alpha/2))``-th of n order statistics; when that exceeds n
     the interval cannot be formed at this level from this much data, and the
-    caller is told so instead of being handed the sample maximum dressed up as
+    caller is told so instead of being handed the sample maximum presented as
     a bound.
     """
     ordered = np.sort(np.asarray(residuals, dtype=float))
@@ -278,7 +278,7 @@ def national_residuals(chains: pd.DataFrame | None = None) -> pd.DataFrame:
 
 
 def national_calibration(levels: tuple[float, ...] = LEVELS) -> pd.DataFrame:
-    """National intervals, and an honest refusal where n will not support one.
+    """National intervals, and an explicit refusal where n will not support one.
 
     Nineteen origins means a two-sided 90% interval needs the
     ``ceil(20 x 0.95) = 19``-th of 19 order statistics - the sample maximum,

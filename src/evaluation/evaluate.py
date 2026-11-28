@@ -147,7 +147,7 @@ def rq3_shap(model: str = "xgboost") -> pd.DataFrame | None:
     """SHAP values for the final model, on the test split.
 
     Explains the *change* from last season's yield, since that is what the
-    primary models predict - arguably the more useful question anyway ("why is
+    primary models predict - arguably the more useful question in any case ("why is
     this season expected to differ from the last one?").
     """
     try:

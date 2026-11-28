@@ -12,7 +12,7 @@ Sri Lankan districts from humidity, profile soil moisture, district and crop -
 MAE = 0.0006, RMSE = 0.0014.
 
 Those numbers are not comparable with this project's, for four reasons. Each is
-reproduced here on our own data so the size of each effect is measured rather
+reproduced here on this project's data so the size of each effect is measured rather
 than asserted.
 
 1. The meta-model is trained on the test labels
@@ -25,7 +25,7 @@ than asserted.
 
 2. Metrics are computed on a MinMax-scaled target
    Both features and target are scaled to 0-1 before modelling, so the reported
-   MAE and RMSE are in scaled units, not kg/ha. On our paddy range
+   MAE and RMSE are in scaled units, not kg/ha. On this project's paddy range
    (1,153-6,622 kg/ha, span 5,469) their MAE of 0.0006 corresponds to about
    **3.3 kg/ha** - predicting a district's seasonal paddy yield to within three
    kilograms per hectare, which is finer than the crop-cutting survey that
@@ -111,13 +111,13 @@ def leaky_stacking() -> pd.DataFrame:
 
 
 def scaled_units_in_kg_ha() -> pd.DataFrame:
-    """Translate scaled error figures back into kg/ha on our paddy range."""
+    """Translate scaled error figures back into kg/ha on this project's paddy range."""
     panel = _data()
     span = float(panel[TARGET].max() - panel[TARGET].min())
     rows = [
         {"quantity": "paper's hybrid MAE (0.0006 scaled)", "kg_per_ha": round(0.0006 * span, 1)},
         {"quantity": "paper's RF MAE (0.0025 scaled)", "kg_per_ha": round(0.0025 * span, 1)},
-        {"quantity": "our honest MAE", "kg_per_ha": 305.1},
+        {"quantity": "this project's MAE", "kg_per_ha": 305.1},
     ]
     table = pd.DataFrame(rows)
     table["as_scaled_units"] = (table["kg_per_ha"] / span).round(4)

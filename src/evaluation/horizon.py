@@ -3,7 +3,7 @@
 The deployed horizon is not a guess and not a round number. It is the range
 over which degradation has actually been measured, and this module is the
 measurement. It was previously run ad hoc, which meant the published horizon
-rested on numbers nobody could reproduce; running it here writes
+rested on numbers that could not be reproduced; running it here writes
 ``reports/tables/horizon_error.csv``, which ``src/forecast.py`` then loads, so
 the forecast and its stated accuracy can never drift apart.
 
@@ -345,7 +345,7 @@ def _main(argv: list[str] | None = None) -> int:
     # raw curve therefore zigzags, because Maha is intrinsically harder - not
     # because the horizon improves every other step. Split it out.
     print(f"\n{'=' * 78}")
-    print("Degradation within each season, which is the honest reading")
+    print("Degradation within each season, which is the appropriate reading")
     print("=" * 78)
     chains = chains.assign(absolute_error=(chains["forecast"] - chains["actual"]).abs())
     for season in ("Yala", "Maha"):

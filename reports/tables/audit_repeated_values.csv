@@ -1,0 +1,14 @@
+district,season,year,yield_kg_ha,conflict_affected_district
+Mannar,Yala,1996,2939.0,True
+Monaragala,Maha,2009,4413.0,False
+Mullaitivu,Maha,1993,2475.0,True
+Mullaitivu,Maha,1998,2578.0,True
+Mullaitivu,Maha,1999,2578.0,True
+Mullaitivu,Maha,2001,2615.0,True
+Mullaitivu,Maha,2006,3624.0,True
+Mullaitivu,Yala,1997,2939.0,True
+Nuwara Eliya,Maha,1999,3247.0,False
+Trincomalee,Maha,1988,2836.0,True
+Trincomalee,Maha,1993,3094.0,True
+Vavuniya,Maha,1992,2423.0,True
+Vavuniya,Maha,1993,2423.0,True

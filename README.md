@@ -78,8 +78,8 @@ kg/ha, 95% CI [−35.4, −12.7]**, winning 81% of origins — the interval excl
 zero, which several individually-plausible-looking differences in this project
 do not.
 
-**Accuracy depends on what you aggregate to**, and this is the table that
-decides whether the system is usable:
+**Accuracy depends on the level of aggregation**, and this table determines
+where the system is usable:
 
 | Level | n | MAE | MAPE | Within 10% |
 |---|--:|--:|--:|--:|
@@ -92,11 +92,11 @@ District errors are largely independent and cancel on aggregation. The system
 is dependable for national planning and indicative at district level, and the
 application labels it that way.
 
-**Three findings worth stating plainly.**
+**Three principal findings.**
 
 *Weather does not measurably improve mean accuracy.* It helps every model by
-1.2–5.9%, but over 26 origins not one of those differences is significant.
-Weather matters enormously in the tails — error is 61% higher in seasons with
+1.5–5.7%, but over 26 origins not one of those differences is significant.
+Weather matters substantially in the tails — error is 61% higher in seasons with
 extreme late rainfall and 45% higher with extreme heavy-rain days, both
 significant — but every damaging variable falls *after* the cut-off, so the
 forecast cannot see it. A climate index can see that half for Maha
@@ -125,9 +125,9 @@ notebooks/       the analysis narrative, 01-09
 src/             data/ features/ models/ evaluation/ experiments/ visualization/
 app/             the Streamlit application
 models/          the deployed ensemble
-reports/         11 figures, 75 tables
-docs/            decision log, milestone documents, demo script
-tests/           176 tests, including the leakage guard
+reports/         11 figures, 76 tables
+docs/            decision log, project structure
+tests/           179 tests, including the leakage guard
 run_all.py       reproduces the pipeline end to end
 ```
 
@@ -145,11 +145,16 @@ pip install -r requirements.txt
 ## Running it
 
 ```bash
-python run_all.py --skip-collection      # whole pipeline from cached data
+python run_all.py                        # whole pipeline, offline, from committed data/raw
+python run_all.py --skip-collection      # same, reusing existing data/interim tables
+python run_all.py --core-only            # data, features, EDA and headline comparison only
+python run_all.py --with-search          # also re-run the model search (about 35 minutes)
+python run_all.py --with-slow-experiments  # also re-run the D-23 model families (over an hour)
+python -m src.data.audit                 # independent check of the data integration
 python -m src.evaluation.metrics         # every figure quoted above
 python -m src.evaluation.ceiling         # is the remaining error reducible?
 python -m src.forecast                   # the published forecast horizon
-pytest tests/ -q                         # 176 tests
+pytest tests/ -q                         # 179 tests
 streamlit run app/streamlit_app.py       # the application
 ```
 
@@ -168,6 +173,4 @@ jupyter nbconvert --execute --inplace notebooks/0*.ipynb
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | 29 recorded decisions, several of them revised by evidence |
 | [`docs/STRUCTURE.md`](docs/STRUCTURE.md) | What lives where, and why |
 | [`data/README.md`](data/README.md) | Per-file provenance and source hazards |
-| [`docs/dossier.html`](docs/dossier.html) | Full project record — open in a browser |
-| [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) | Six-minute demo script |
 | [`reports/figures/fig12_architecture.png`](reports/figures/fig12_architecture.png) | System architecture |

@@ -41,8 +41,8 @@ TRAILER = ["  -99.99", "  NINA34", " 5N-5S 170W-120W", " ERSST V6",
 
 # parse_nina34 rejects a document with fewer than several hundred observed
 # months, which protects the real download. Rather than disabling that guard,
-# every fixture is padded with filler years so it satisfies it honestly; the
-# three interesting years stay at the front where the assertions look.
+# every fixture is padded with filler years so it satisfies it genuinely; the
+# three relevant years stay at the front where the assertions look.
 PAD_FROM, PAD_TO = 1951, 2010
 
 

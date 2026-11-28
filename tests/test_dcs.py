@@ -105,3 +105,35 @@ def test_both_weather_windows_are_present_and_cutoff_is_a_subset():
     assert (panel["n_days_cutoff"] < panel["n_days_season"]).all()
     # Rain accumulates, so a truncated window can never exceed the full one.
     assert (panel["rain_total_cutoff"] <= panel["rain_total_season"] + 1e-6).all()
+
+
+def test_offline_collection_never_touches_the_network(monkeypatch):
+    """`python run_all.py` rebuilds from the committed raw cache only.
+
+    The DCS portal has started serving a Maha production sheet that was
+    unavailable when the committed results were produced; an offline run must
+    skip it rather than download it, or a clean clone would silently rebuild a
+    different dataset from the one every reported number came from.
+    """
+    from src.data import dcs
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("offline collection attempted a network request")
+
+    monkeypatch.setattr(dcs.requests, "get", no_network)
+
+    long_form = dcs.collect_all(offline=True, verbose=False)
+    cached = {path.stem for path in resolve("raw_dcs").glob("*.xlsx")}
+    collected = {f"{variable}_{season}"
+                 for variable, season in long_form[["variable", "season"]].drop_duplicates()
+                 .itertuples(index=False)}
+    assert collected == cached
+
+
+def test_offline_download_of_an_uncached_sheet_raises(monkeypatch):
+    from src.data import dcs
+
+    monkeypatch.setattr(dcs, "_cache_path", lambda variable, season: resolve("raw_dcs") / "not_cached.xlsx")
+    monkeypatch.setattr(dcs.requests, "get", lambda *a, **k: pytest.fail("network used"))
+    with pytest.raises(dcs.DCSParseError, match="offline"):
+        dcs.download("yield_kg_ha", "Maha", offline=True)

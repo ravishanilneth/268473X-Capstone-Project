@@ -3,7 +3,7 @@
 Four naive baselines, not one. The project brief proposed persistence
 (previous same-season yield) as *the* baseline, but EDA showed a 3-season
 moving average beats it - 354 vs 396 kg/ha MAE - so persistence alone would
-have set an artificially low bar. All four are reported, and the honest
+have set an artificially low bar. All four are reported, and the fair
 comparison is against the strongest of them.
 
 Every ML model sees exactly the same columns through the same preprocessor, so

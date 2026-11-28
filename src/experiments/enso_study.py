@@ -20,7 +20,7 @@ this hypothesis proposes, and a significant link-3 result would more likely be
 a multiple-comparison artefact than a finding.
 
 :func:`analogue_years` runs regardless of the gate, because it answers a
-different and simpler question that was asked directly: how has this system
+different and simpler question: how has this system
 actually performed in past El Nino and La Nina years?
 
 Run directly::

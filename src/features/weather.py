@@ -3,7 +3,7 @@
 Why this module exists
 ----------------------
 The first weather feature set - season totals and means - showed no benefit in
-rolling-origin backtesting. That result was wrong about the world, and the
+rolling-origin backtesting. That result misrepresented the underlying relationship, and the
 diagnosis is in the residuals: errors from the agriculture-only model still
 correlate significantly with weather (rain_total r = -0.155, temp_max r =
 +0.154, both p < 0.0001). Signal is present; the features were not extracting
@@ -215,7 +215,7 @@ def attach_enso(features: pd.DataFrame, *, verbose: bool = True) -> pd.DataFrame
     re-derive from it - ``search.load_frame``, ``forecast.build_forecast_rows``,
     ``forecast.forecast_ahead``, ``horizon_study.chain_from_origin`` and
     ``investigate.enriched_panel``. Attaching ENSO in one of those and not the
-    others produces the worst kind of bug: the backtest works, the live
+    others produces a particularly severe class of bug: the backtest works, the live
     forecast silently median-imputes the missing column, and nothing raises.
     Putting it in the file every one of them reads makes that impossible.
 

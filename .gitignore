@@ -19,10 +19,17 @@ Thumbs.db
 scratch/
 *.log
 
-# Derived, and cheap to rebuild offline from data/raw/ with no network access,
-# so committing it only bloats the repository. Rebuild with:
-#   python -m src.data.power   (and src.data.chirps, src.data.enso)
-data/interim/
+# Derived, and rebuilt offline from data/raw/ by `python run_all.py` with no
+# network access. The large daily caches stay out of the repository.
+#
+# Three small tables ARE tracked (~3.3MB together), because the deployed app,
+# src/forecast.py and the test suite read them at runtime: Streamlit Community
+# Cloud deploys straight from this repository, so without them the app crashes
+# on startup and a clean clone fails its own tests.
+data/interim/*
+!data/interim/integrated_panel.csv
+!data/interim/weather_features.csv
+!data/interim/enso_seasonal.csv
 
 # The exploratory model grid (24 artefacts, ~24MB, mostly Random Forests at 500
 # trees each) is regenerated deterministically by `python -m src.train` from
@@ -42,6 +49,14 @@ models/*.joblib
 # a government website that may reorganise its URLs. Trained model artefacts
 # are committed for the same reason, and because Streamlit Community Cloud
 # deploys straight from this repository.
+
+# Course administration files, kept locally and not part of the submission:
+# the Milestone 1 document and its generator, the demo-recording script, and
+# the long-form project dossier.
+docs/Milestone1_Project_Definition.docx
+docs/make_milestone1.py
+docs/DEMO_SCRIPT.md
+docs/dossier.html
 
 # Word lock files
 ~$*

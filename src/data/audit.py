@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from src.config import TARGET, resolve, season_window
-from src.features.build import build_modelling_frame
+from src.features.build import add_lag_features, build_modelling_frame
 
 # District, season, labelled year - chosen to span the period and the zones.
 DCS_SPOT_CHECKS = [
@@ -79,9 +79,18 @@ def audit_dcs_parsing() -> pd.DataFrame:
 
 
 def audit_weather_aggregation() -> pd.DataFrame:
-    """Recompute seasonal aggregates straight from the daily series."""
+    """Recompute seasonal aggregates straight from the daily series.
+
+    The panel's rainfall is CHIRPS, falling back to NASA POWER on any day
+    CHIRPS lacks (D-16). The two daily files are read and combined here
+    directly, rather than through ``features.weather.load_daily``, so that a
+    bug in that shared loader could not make both sides agree.
+    """
     panel = pd.read_csv(resolve("interim") / "integrated_panel.csv")
     daily = pd.read_csv(resolve("interim") / "weather_daily.csv", parse_dates=["date"])
+    chirps = pd.read_csv(resolve("interim") / "chirps_daily.csv", parse_dates=["date"])
+    daily = daily.merge(chirps, on=["district", "date"], how="left")
+    daily["PRECTOTCORR"] = daily["CHIRPS_RAIN"].fillna(daily["PRECTOTCORR"])
 
     rows = []
     for district, year, season in WEATHER_SPOT_CHECKS:
@@ -151,12 +160,30 @@ def audit_lag_alignment() -> dict:
     frame = build_modelling_frame(panel)
     self_leak = int(np.isclose(frame["prev_yield"], frame[TARGET]).sum())
 
-    full = panel.sort_values(["district", "season", "year"])
-    expected = full.groupby(["district", "season"])[TARGET].shift(1)
-    aligned = np.isclose(full["prev_yield"].fillna(-1), expected.fillna(-1)).all()
+    # The lags the pipeline builds on the full panel, compared against an
+    # independent derivation - an as-of join to the latest *strictly earlier*
+    # row of the same district and season - rather than re-running the
+    # groupby-shift the implementation itself uses.
+    full = add_lag_features(panel).sort_values("year")
+    earlier = (panel[["district", "season", "year", TARGET]]
+               .rename(columns={"year": "source_year", TARGET: "expected_prev"})
+               .sort_values("source_year"))
+    joined = pd.merge_asof(full, earlier, left_on="year", right_on="source_year",
+                           by=["district", "season"], allow_exact_matches=False)
+    aligned = np.isclose(joined["prev_yield"].fillna(-1), joined["expected_prev"].fillna(-1)).all()
 
-    return {"rows": len(frame), "prev_yield_matches_full_panel_shift": bool(aligned),
-            "rows_where_prev_equals_current": self_leak}
+    # Where whole years are missing from the record (conflict-era northern
+    # districts), the predecessor is older than one year. It is still past
+    # information, so not leakage, but the lag is staler than its name says -
+    # reported rather than hidden, as D-18 did for the other-season lag.
+    modelled = frame[["district", "season", "year"]].merge(
+        joined[["district", "season", "year", "source_year"]], on=["district", "season", "year"])
+    stale = modelled[modelled["year"] - modelled["source_year"] > 1]
+
+    return {"rows": len(frame),
+            "prev_yield_is_latest_earlier_same_season": bool(aligned),
+            "rows_where_prev_equals_current": self_leak,
+            "rows_whose_predecessor_is_over_1_year_old": len(stale)}
 
 
 def audit_repeated_values() -> pd.DataFrame:

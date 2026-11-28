@@ -21,7 +21,18 @@
         |                       |
         +-----------+-----------+
                     |
-            7. Model Evaluation
+            7. Model Evaluation  (deployed ensemble refitted and saved)
+                    |
+            8. Evaluation detail, explanation, forecast horizon
+                    |
+            9. Single-split study and outlier experiment
+                    |
+           10. Experiments behind the recorded decisions
+               (D-23 only with --with-slow-experiments)
+                    |
+           11. Architecture figure
+                    |
+           12. Model search  (only with --with-search)
 
 Where the standard preprocessing steps live, and why
 ----------------------------------------------------
@@ -43,8 +54,12 @@ not raise on it.
 
 Usage::
 
-    python run_all.py            # full pipeline, skipping cached downloads
-    python run_all.py --force    # re-download raw sources as well
+    python run_all.py                    # full pipeline, offline, from the committed data/raw
+    python run_all.py --skip-collection  # reuse existing data/interim tables (faster)
+    python run_all.py --core-only        # stop after the headline comparison (stages 1-7)
+    python run_all.py --with-search      # also re-run the 35-minute model search
+    python run_all.py --with-slow-experiments  # also re-run D-23 alternative models (1h+)
+    python run_all.py --force            # re-download every raw source first
 """
 
 from __future__ import annotations
@@ -73,14 +88,23 @@ def bullet(text: str) -> None:
 # --------------------------------------------------------------------------- #
 
 def collect(force: bool) -> None:
+    """Build every interim table from ``data/raw``.
+
+    Without ``--force`` this never touches the network: each source is read
+    from the committed raw cache, so a clean clone reproduces the reported
+    numbers exactly rather than whatever the source portals serve on the day.
+    """
     stage(1, "Data collection")
     from src.data import chirps
-from src.data import dcs
+    from src.data import dcs
+    from src.data import enso
     from src.data.power import build_district_weather
 
+    bullet("mode: " + ("re-downloading every source (--force)" if force
+                       else "offline - rebuilding from the committed raw cache"))
     bullet("DCS paddy statistics: 7 workbooks (yield / sown / harvested extent x "
            "Maha & Yala, plus Yala production)")
-    long_form = dcs.collect_all(force=force, verbose=False)
+    long_form = dcs.collect_all(force=force, offline=not force, verbose=False)
     panel = dcs.build_panel(long_form)
     panel.to_csv(resolve("interim") / "dcs_panel.csv", index=False)
     long_form.to_csv(resolve("interim") / "dcs_long.csv", index=False)
@@ -93,6 +117,17 @@ from src.data import dcs
     bullet("CHIRPS: gauge-blended rainfall at 0.05 deg, one polygon request per district")
     rainfall = chirps.fetch_all(force=force, verbose=False)
     bullet(f"{len(rainfall):,d} daily district-records")
+
+    bullet("NOAA PSL: monthly NINO3.4 anomaly (ENSO state)")
+    if force:
+        monthly = enso.fetch(force=True, verbose=False)
+    else:
+        # enso.fetch() refreshes a cache older than two months; a reproduction
+        # run must not, so the committed file is parsed directly.
+        monthly = enso.parse_nina34(enso._cache_path().read_text(encoding="utf-8"))
+    monthly.to_csv(resolve("interim") / "enso_monthly.csv", index=False)
+    seasons = enso.seasonal(monthly, verbose=False)
+    bullet(f"{len(monthly):,d} monthly values -> {len(seasons):,d} season-rows")
 
 
 def integrate_and_clean() -> pd.DataFrame:
@@ -130,7 +165,12 @@ def integrate_and_clean() -> pd.DataFrame:
 
 def engineer() -> pd.DataFrame:
     stage(4, "Feature engineering")
+    from src.features.weather import build as build_weather_features
     from src.models.search import EXPANDED, feature_sets, load_frame
+
+    weather = build_weather_features(verbose=False)
+    bullet(f"weather features rebuilt from daily CHIRPS + POWER, ENSO attached: "
+           f"{len(weather):,d} district-season rows x {weather.shape[1]} columns")
 
     bullet("weather aggregated from daily to district-season over the crop calendar, in two "
            "windows: full season and truncated at the mid-season forecast cut-off")
@@ -177,14 +217,33 @@ def split(frame: pd.DataFrame) -> None:
            "tests rather than one split")
 
 
+def run_step(label: str, function, *args) -> None:
+    """Run one module's entry point, timed, and fail loudly if it reports failure."""
+    print(f"\n{'-' * 82}\n>> {label}\n{'-' * 82}", flush=True)
+    started = time.time()
+    status = function(*args)
+    if status not in (None, 0):
+        raise SystemExit(f"step failed ({status}): {label}")
+    print(f"<< {label}: {time.time() - started:.0f}s", flush=True)
+
+
 def model_and_evaluate(frame: pd.DataFrame) -> None:
     stage(7, "Baselines, models and evaluation")
-    from src.models.ensemble import backtest as ensemble_backtest
-    from src.models.search import backtest_model, feature_sets, paired_test, score
-    from src.models.estimators import model_zoo
+    from src.models import ensemble
+    # The model-selection zoo, as src.evaluation.metrics uses - not the early
+    # single-split zoo in src.models.estimators, which shares the function name
+    # but not the configurations. Using that one made this table disagree with
+    # the README's figures for Random Forest and XGBoost.
+    from src.models.search import backtest_model, feature_sets, model_zoo, paired_test, score
 
     sets = feature_sets(frame)
     base = sets["base"]
+
+    # The deployed ensemble: its 26-origin backtest, the past-predictions table
+    # the app's history view reads, the refitted model file the app loads, and
+    # its metrics. Every later stage reads final_ensemble_backtest.csv.
+    run_step("deployed ensemble: backtest, past predictions, refit and save (src.models.ensemble)",
+             ensemble._main)
 
     bullet("four naive baselines: persistence, 3-season moving average, district mean, global mean")
     baselines = []
@@ -202,14 +261,14 @@ def model_and_evaluate(frame: pd.DataFrame) -> None:
     predictions = {"baseline": baseline}
 
     zoo = model_zoo()
-    for label, key in [("Linear Regression", "linear_regression"),
+    for label, key in [("Linear Regression", "ols"),
                        ("Random Forest", "random_forest"),
                        ("XGBoost", "xgboost")]:
         result = backtest_model(frame, base, zoo[key], "change")
         predictions[label] = result
         rows.append({"model": label, **score(result)})
 
-    final = ensemble_backtest(frame)
+    final = pd.read_csv(resolve("tables") / "final_ensemble_backtest.csv")
     predictions["Final ensemble"] = final
     rows.append({"model": "Final ensemble (4 models)", **score(final)})
 
@@ -217,7 +276,8 @@ def model_and_evaluate(frame: pd.DataFrame) -> None:
     table["skill_vs_baseline"] = 1 - table["mae"] / rows[0]["mae"]
     table.to_csv(resolve("tables") / "pipeline_final_results.csv", index=False)
 
-    print("\n   Rolling-origin backtest, 26 origins, 1,246 out-of-sample predictions:\n")
+    print(f"\n   Rolling-origin backtest, {final['origin'].nunique()} origins, "
+          f"{len(final):,d} out-of-sample predictions:\n")
     print(table.to_string(index=False, float_format=lambda v: f"{v:,.3f}"))
 
     print("\n   Significance vs the strongest baseline (paired by origin, 20,000 bootstrap):")
@@ -229,11 +289,92 @@ def model_and_evaluate(frame: pd.DataFrame) -> None:
               f"win {test['win_rate']:.0%}  {verdict}")
 
 
+def evaluation_detail() -> None:
+    stage(8, "Evaluation detail, explanation and forecast horizon")
+    from src import explain
+    from src.evaluation import backtest, ceiling, horizon, metrics, uncertainty
+
+    run_step("rolling-origin backtest of every model, RQ2 across origins, figure 11 "
+             "(src.evaluation.backtest)", backtest._main)
+    run_step("report metrics and accuracy by aggregation level (src.evaluation.metrics)",
+             metrics._main)
+    run_step("error ceiling: alignment sweep, oracle bound, noise decomposition "
+             "(src.evaluation.ceiling)", ceiling._main)
+    run_step("permutation importance of the deployed ensemble, read by the app "
+             "(src.explain)", explain._main)
+    # argv=[] so horizon's own argument parser does not read run_all's flags.
+    run_step("multi-season horizon: chained backtest, error and skill by step, read by the "
+             "app (src.evaluation.horizon)", horizon._main, [])
+    run_step("calibrated intervals and their real-time coverage, read by the app "
+             "(src.evaluation.uncertainty)", uncertainty._main)
+
+
+def single_split_study() -> None:
+    stage(9, "Single-split study and outlier experiment")
+    from src.evaluation import evaluate
+    from src.features import outliers
+    from src.models import train, tune
+
+    bullet("the original train / validation / test design, kept because it is the comparison "
+           "that motivated rolling-origin backtesting (D-11)")
+    run_step("hyperparameter tuning on the validation split (src.models.tune)", tune._main)
+    run_step("model grid: scenario x weather variant x target x model (src.models.train)",
+             train._main)
+    run_step("RQ1 / RQ2 / RQ3 tables, significance, error by district and zone "
+             "(src.evaluation.evaluate)", evaluate._main)
+    run_step("outlier treatments, training data only (src.features.outliers)", outliers._main)
+
+
+def experiments(include_slow: bool) -> None:
+    stage(10, "Experiments behind the recorded decisions")
+    from src.experiments import alt_models, benchmark_paper, enso_study, investigate, weather_value
+
+    run_step("weather in extreme seasons and the dilution test - D-26 "
+             "(src.experiments.weather_value)", weather_value._main)
+    run_step("ENSO gate and confirmatory ablation, pre-registered - D-29 "
+             "(src.experiments.enso_study)", enso_study._main)
+    if include_slow:
+        run_step("twelve further model families and fitted ensemble weights - D-23 "
+                 "(src.experiments.alt_models)", alt_models._main)
+    else:
+        # Well over an hour on its own: per-district ARIMA and Holt fits at every
+        # origin, plus every extra family on five feature sets and two targets.
+        # Its committed tables (alt_models*.csv) are left as they are.
+        bullet("D-23 alternative model families skipped (over an hour) - "
+               "add --with-slow-experiments to regenerate alt_models*.csv")
+    run_step("enriched weather and restricted training history - D-12, D-14 "
+             "(src.experiments.investigate)", investigate._main)
+    run_step("benchmark paper's method reproduced on this data - D-12 "
+             "(src.experiments.benchmark_paper)", benchmark_paper._main)
+
+
+def figures() -> None:
+    stage(11, "System architecture figure")
+    from src.visualization import architecture
+
+    run_step("figure 12 (src.visualization.architecture)", architecture.build)
+
+
+def model_search() -> None:
+    stage(12, "Model search")
+    from src.models import search
+
+    bullet("16 families x 3 feature sets x 2 targets, then 91 ensembles of the best 7 - "
+           "the evidence for which four members were deployed")
+    run_step("model search (src.models.search)", search._main)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force", action="store_true", help="re-download raw sources")
     parser.add_argument("--skip-collection", action="store_true",
                         help="reuse cached raw data and interim tables")
+    parser.add_argument("--core-only", action="store_true",
+                        help="stop after the headline model comparison (stages 1-7)")
+    parser.add_argument("--with-search", action="store_true",
+                        help="also re-run the full model search (adds about 35 minutes)")
+    parser.add_argument("--with-slow-experiments", action="store_true",
+                        help="also re-run the D-23 alternative-model experiment (over an hour)")
     args = parser.parse_args()
 
     started = time.time()
@@ -247,6 +388,13 @@ def main() -> int:
     explore()
     split(frame)
     model_and_evaluate(frame)
+    if not args.core_only:
+        evaluation_detail()
+        single_split_study()
+        experiments(include_slow=args.with_slow_experiments)
+        figures()
+        if args.with_search:
+            model_search()
 
     print(f"\n{'=' * 82}")
     print(f"COMPLETE - {len(STAGES)} stages in {time.time() - started:.0f}s")

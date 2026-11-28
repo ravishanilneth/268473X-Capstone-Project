@@ -1,16 +1,16 @@
 model,season,comparison,role,n,origins,delta_mae,ci_low,ci_high,significant,win_rate
-huber,pooled,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,1236,26,-4.42,-15.9,7.62,False,0.58
-huber,Maha,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,635,26,-12.64,-27.47,1.44,False,0.62
-huber,Yala,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,601,26,4.34,-10.78,20.82,False,0.5
-bayesian_ridge,pooled,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,1236,26,-0.84,-12.59,10.68,False,0.58
-bayesian_ridge,Maha,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,635,26,-4.97,-25.26,14.27,False,0.46
-bayesian_ridge,Yala,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,601,26,3.16,-3.19,9.93,False,0.54
-xgboost_mae,pooled,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,1236,26,0.52,-5.05,6.44,False,0.62
-xgboost_mae,Maha,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,635,26,-5.68,-15.25,3.72,False,0.62
-xgboost_mae,Yala,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,601,26,6.83,1.21,13.01,True,0.46
-lightgbm_mae,pooled,A3 + weather + enso vs A1 + weather (CONTROL),PRIMARY (pre-registered),1236,26,-1.85,-7.68,3.77,False,0.5
-lightgbm_mae,Maha,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,635,26,-0.98,-9.43,7.36,False,0.5
-lightgbm_mae,Yala,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,601,26,-2.91,-9.08,2.78,False,0.62
-ENSEMBLE,pooled,A3 + weather + enso vs A1 + weather (CONTROL),PRIMARY (pre-registered),1236,26,-0.04,-1.52,1.47,False,0.46
-ENSEMBLE,Maha,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,635,26,-0.22,-2.49,2.06,False,0.5
-ENSEMBLE,Yala,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,601,26,0.13,-1.29,1.58,False,0.58
+huber,pooled,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,1236,26,-1.03,-13.69,13.05,False,0.62
+huber,Maha,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,635,26,-7.01,-20.58,6.22,False,0.58
+huber,Yala,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,601,26,5.22,-15.12,28.98,False,0.54
+bayesian_ridge,pooled,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,1236,26,-0.33,-12.83,11.95,False,0.54
+bayesian_ridge,Maha,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,635,26,-3.86,-25.1,15.95,False,0.46
+bayesian_ridge,Yala,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,601,26,2.85,-5.78,13.34,False,0.58
+xgboost_mae,pooled,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,1236,26,0.47,-5.63,7.1,False,0.62
+xgboost_mae,Maha,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,635,26,-6.02,-16.02,3.24,False,0.58
+xgboost_mae,Yala,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,601,26,7.13,-0.48,15.9,False,0.46
+lightgbm_mae,pooled,A3 + weather + enso vs A1 + weather (CONTROL),PRIMARY (pre-registered),1236,26,0.74,-5.05,6.56,False,0.54
+lightgbm_mae,Maha,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,635,26,0.65,-7.4,8.54,False,0.38
+lightgbm_mae,Yala,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,601,26,0.59,-6.39,8.21,False,0.58
+ENSEMBLE,pooled,A3 + weather + enso vs A1 + weather (CONTROL),PRIMARY (pre-registered),1236,26,0.51,-1.0,1.99,False,0.5
+ENSEMBLE,Maha,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,635,26,-0.1,-2.28,2.13,False,0.58
+ENSEMBLE,Yala,A3 + weather + enso vs A1 + weather (CONTROL),exploratory,601,26,1.09,-0.72,3.02,False,0.5

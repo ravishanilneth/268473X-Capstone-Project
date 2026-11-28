@@ -79,7 +79,7 @@ def _load_publish_horizon() -> int:
 
     A strictly tighter constraint than skill, and a different question. Skill
     asks whether the forecast beats repeating the previous season, and it does
-    so for all sixteen measured steps. This asks whether we can say *how
+    so for all sixteen measured steps. This asks whether the system can state *how
     uncertain* any particular forecast is - and past four years the answer is
     no: an interval calibrated only on what a forecaster would have known at
     the time contains the truth barely half the time while claiming 80%.
@@ -106,7 +106,7 @@ MAX_HORIZON = PUBLISH_HORIZON
 # "Forecast" rests on a recorded previous season; an "Outlook" is chained on
 # the system's own output but still carries an interval that holds up in real
 # time. Anything past PUBLISH_HORIZON would be a third kind - a trend
-# projection with no honest interval - and is not offered.
+# projection with no valid interval - and is not offered.
 BAND_FORECAST, BAND_OUTLOOK = "Forecast", "Outlook"
 
 

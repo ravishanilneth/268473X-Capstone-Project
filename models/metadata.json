@@ -20,11 +20,11 @@
   },
   "period": {
     "first_year": 1982,
-    "last_year": 2025,
+    "last_year": 2026,
     "dcs_first_year": 1979,
     "power_first_date": "1981-01-01"
   },
-  "n_fit_rows": 1644,
+  "n_fit_rows": 1623,
   "fit_on": "train + validation",
   "hyperparameters": {
     "random_forest": {
@@ -33,9 +33,9 @@
       "max_features": 0.5
     },
     "xgboost": {
-      "max_depth": 3,
-      "learning_rate": 0.02,
-      "min_child_weight": 1
+      "max_depth": 5,
+      "learning_rate": 0.05,
+      "min_child_weight": 5
     }
   },
   "target_modes": [

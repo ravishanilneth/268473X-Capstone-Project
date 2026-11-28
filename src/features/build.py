@@ -171,13 +171,13 @@ def build_modelling_frame(panel: pd.DataFrame) -> pd.DataFrame:
 
     Rows are kept only where the target and ``prev_yield`` both exist. Without
     a previous yield there is no persistence baseline to compare against, so
-    such rows could not participate in the central comparison anyway.
+    such rows could not participate in the central comparison in any case.
     """
     frame = add_lag_features(panel)
     frame = frame[frame[TARGET].notna() & frame["prev_yield"].notna()]
     # Rows the source cannot have measured are excluded from modelling entirely,
     # not merely from training: scoring a forecast against a carried-forward
-    # estimate is scoring it against a number nobody observed. See
+    # estimate is scoring it against a number that was never observed. See
     # src/preprocessing.flag_invalid_rows for what qualifies and why.
     if "invalid_row" in frame.columns:
         frame = frame[~frame["invalid_row"].astype(bool)]

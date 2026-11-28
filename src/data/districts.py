@@ -19,7 +19,7 @@ Climate zone
     DELIBERATELY NOT HARD-CODED. Sri Lanka's three-zone agro-climatic
     classification (Wet / Intermediate / Dry) is defined by mean annual
     rainfall, and inventing a district-to-zone mapping from memory would be
-    indefensible at a viva. It is derived instead - see
+    methodologically indefensible. It is derived instead - see
     ``derive_climate_zones()`` in ``src/preprocessing.py`` - by computing mean
     annual rainfall per district from the NASA POWER series over the standard
     1991-2020 climate normal period and applying the published thresholds in
@@ -86,7 +86,7 @@ DISTRICT_NAMES: tuple[str, ...] = tuple(d.name for d in CANONICAL_DISTRICTS)
 BY_NAME: dict[str, District] = {d.name: d for d in CANONICAL_DISTRICTS}
 
 # Districts whose paddy records are expected to be absent or unreliable during
-# the civil conflict. Used to report coverage honestly and to run the
+# the civil conflict. Used to report coverage transparently and to run the
 # "excluding conflict-affected districts" robustness check - NOT to drop rows.
 CONFLICT_AFFECTED: frozenset[str] = frozenset(
     {"Jaffna", "Kilinochchi", "Mannar", "Vavuniya", "Mullaitivu", "Batticaloa", "Trincomalee"}

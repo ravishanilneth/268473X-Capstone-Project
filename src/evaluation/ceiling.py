@@ -1,6 +1,6 @@
 """How low can the error go? Tests built to detect a defect, not to reassure.
 
-Written because the error magnitude was challenged as implausibly high. A model
+Written to test whether the error magnitude is implausibly high. A model
 can look fine on every summary statistic and still be broken, so these tests are
 designed to *fail loudly* if something is wrong rather than confirm what is
 already believed.
@@ -11,7 +11,7 @@ Four tests, each capable of exposing a specific class of defect:
    years. An off-by-one in the season-year mapping would put the peak at +/-1.
    It does not: adjacent offsets sit near zero while offset 0 is the local peak.
 2. **Oracle bound** - give a predictor perfect foreknowledge of the national
-   good-year/bad-year signal, which no real forecast could have. If our model
+   good-year/bad-year signal, which no real forecast could have. If the model
    were badly fitted, the oracle would beat it comfortably.
 3. **Source consistency** - the published Total yield should equal the
    extent-weighted average of the Major/Minor/Rainfed scheme yields. A mismatch
@@ -143,7 +143,7 @@ def oracle_bound() -> pd.DataFrame:
     for label, column in [
         ("ORACLE: perfect foreknowledge of the national signal", "oracle"),
         ("district long-run mean (also uses future information)", "own_mean"),
-        ("OUR FORECAST (no future information)", "predicted"),
+        ("THIS MODEL'S FORECAST (no future information)", "predicted"),
     ]:
         error = actual - merged[column]
         results.append({

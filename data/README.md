@@ -83,7 +83,7 @@ Parameters requested (AG community):
 | `RH2M` | Relative humidity at 2 m | % |
 
 Cached as one CSV per **grid cell**, named `cell_{lat}_{lon}.csv`, not per
-district — that is the honest unit, and it deduplicates downloads between
+district — that is the finest unit the source resolves, and it deduplicates downloads between
 neighbouring districts. 28 cells cover all 25 districts. The cache is resumable
 and never re-downloaded once complete.
 
@@ -162,7 +162,7 @@ The pre-registered test is D-29; the gate result is recorded there.
 |---|---|
 | Missing months carry `-99.99` | Converted to NaN at the parse boundary, before the plausibility check — reversing that order would reject every missing month as implausible |
 | Four trailer lines follow the data (`-99.99`, `NINA34`, the region, the SST version) | The header's year range fixes how many data rows exist, so trailers are discarded by construction rather than by pattern-matching |
-| The endpoint takes **no date parameters** and serves the whole series | "Incremental" here means skipping the download when the cache is already current, not requesting a tail. Said plainly in the module rather than dressed up as chunking |
+| The endpoint takes **no date parameters** and serves the whole series | "Incremental" here means skipping the download when the cache is already current, not requesting a tail. The module documents this explicitly rather than presenting it as chunking |
 | **The file is rewritten in place every month** | Raw bytes are cached and the download date recorded above. Two runs weeks apart see different content, so a bare re-run is not reproducible without the cache |
 | A bad download could overwrite a good cache | The response is parsed successfully *before* anything is written |
 | A year gap would misalign the whole series by twelve months | Year consecutiveness is validated per row and raises, mirroring `src/data/dcs.py` |

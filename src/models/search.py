@@ -310,3 +310,70 @@ def load_frame() -> pd.DataFrame:
     weather = pd.read_csv(resolve("interim") / "weather_features.csv")
     merged = add_nonlinear_and_interaction_terms(panel.merge(weather, on=["district", "year", "season"], how="left"))
     return expand_features(build_modelling_frame(merged))
+
+
+# --------------------------------------------------------------------------- #
+# The search itself
+# --------------------------------------------------------------------------- #
+
+# The three feature sets searched. The ``+ enso`` sets are deliberately absent:
+# they exist for the D-29 ablation, not for model selection.
+SEARCH_FEATURE_SETS = ("base", "base + expanded lags", "base + expanded + weather")
+SEARCH_TARGETS = ("change", "ratio")
+# Ensemble candidates: each model family's best configuration, top seven by MAE.
+# Every equal-weight combination of 2-4 of them is scored: 21 + 35 + 35 = 91.
+ENSEMBLE_CANDIDATES = 7
+
+
+def run_search(verbose: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Score every configuration, then every ensemble of the best families.
+
+    16 model families x 3 feature sets x 2 target parameterisations = 96
+    configurations, each by rolling-origin backtest over 26 origins. Writes
+    ``search_results.csv`` and ``ensemble_results.csv``; the deployed members in
+    :mod:`src.models.ensemble` were chosen from the latter.
+    """
+    from sklearn.base import clone
+
+    frame = load_frame()
+    sets = feature_sets(frame)
+    zoo = model_zoo()
+
+    predictions: dict[tuple[str, str, str], pd.DataFrame] = {}
+    rows = []
+    total = len(SEARCH_FEATURE_SETS) * len(zoo) * len(SEARCH_TARGETS)
+    for set_name in SEARCH_FEATURE_SETS:
+        for model_name, model in zoo.items():
+            for target in SEARCH_TARGETS:
+                result = backtest_model(frame, sets[set_name], clone(model), target)
+                predictions[(set_name, model_name, target)] = result
+                rows.append({"features": set_name, "model": model_name, "target": target,
+                             **score(result)})
+                if verbose:
+                    print(f"  [{len(rows):3d}/{total}] {set_name:<26} {model_name:<15} "
+                          f"{target:<6} MAE {rows[-1]['mae']:.2f}", flush=True)
+
+    results = pd.DataFrame(rows).sort_values("mae").reset_index(drop=True)
+    results.to_csv(resolve("tables") / "search_results.csv", index=False)
+
+    best_per_family = results.drop_duplicates("model").head(ENSEMBLE_CANDIDATES)
+    top = list(best_per_family[["features", "model", "target"]].itertuples(index=False, name=None))
+    ensembles = search_ensembles(predictions, top)
+    ensembles.to_csv(resolve("tables") / "ensemble_results.csv", index=False)
+    return results, ensembles
+
+
+def _main() -> int:
+    print("Model search: 16 families x 3 feature sets x 2 targets, rolling-origin backtest")
+    results, ensembles = run_search()
+    print("\nBest single configurations:")
+    print(results.head(8)[["features", "model", "target", "n", "mae", "rmse", "r2"]]
+          .to_string(index=False, float_format=lambda v: f"{v:,.3f}"))
+    print(f"\nBest of {len(ensembles)} equal-weight ensembles:")
+    print(ensembles.head(5)[["members", "n", "mae", "rmse", "r2"]]
+          .to_string(index=False, float_format=lambda v: f"{v:,.3f}"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())

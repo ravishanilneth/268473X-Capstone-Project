@@ -19,7 +19,7 @@ cannot:
     A mixed-effects model with a random intercept per district. This is the
     textbook specification for panel data and is what an agricultural
     economist would fit first. Machine-learning papers on yield almost never
-    try it, which makes it worth knowing whether the pooled ML models are
+    try it, which makes it important to establish whether the pooled ML models are
     beating a properly specified panel regression or merely an unspecified
     one.
 
@@ -366,8 +366,8 @@ def augmented_ensemble_search(frame: pd.DataFrame, sets: dict, members: dict,
     all fail differently from a boosted tree, so each is a plausible addition
     despite losing the head-to-head.
 
-    Two results are returned because one of them is honest and the other is
-    the one every paper reports. The full-origin search picks the best
+    Two results are returned because one of them is unbiased and the other is
+    the one most papers report. The full-origin search picks the best
     combination using the same 26 origins it is scored on, which is mild
     selection bias. The nested check chooses on origins 1995-2012 only and
     scores the winner on 2013-2020, which no selection has touched. Where the

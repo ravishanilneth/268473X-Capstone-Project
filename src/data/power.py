@@ -7,7 +7,7 @@ therefore reproduces every downstream number without touching the network,
 which is what makes the reproducibility checklist truthful.
 
 Requests are keyed by *grid cell*, not by district, for two reasons. It is the
-honest unit - POWER cannot resolve anything finer - and it deduplicates: 25
+finest meaningful unit - POWER cannot resolve anything finer - and it deduplicates: 25
 districts overlap only 28 distinct cells, so neighbouring districts share
 downloads instead of repeating them. Each district's daily series is then the
 area-weighted mean of its overlapping cells (see :mod:`src.spatial`).

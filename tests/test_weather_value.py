@@ -10,7 +10,7 @@ pin the parts that would be embarrassing to get wrong:
   trend, since removing one and not the other flips the sign;
 * the significant tail effects must stay labelled as unknowable at the
   cut-off, because that distinction is the whole difference between "weather
-  explains the error" and "weather could have warned us".
+  explains the error" and "weather could have provided advance warning".
 """
 
 from __future__ import annotations

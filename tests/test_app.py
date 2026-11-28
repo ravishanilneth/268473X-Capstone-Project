@@ -4,7 +4,7 @@ Every assertion here corresponds to something that was reported as broken
 after it had been changed and believed working, which is the argument for
 testing the app rather than only the modules beneath it:
 
-* inputs were pre-filled, so the app answered a question nobody had asked;
+* inputs were pre-filled, so the app answered a question that had not been asked;
 * the submit button latched, so changing a dropdown produced a new forecast
   with no further click;
 * the forecast marker was a single point on a line chart and drew nothing,

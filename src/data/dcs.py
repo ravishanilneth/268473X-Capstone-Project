@@ -109,11 +109,22 @@ def _cache_path(variable: str, season: str):
     return resolve("raw_dcs") / f"{variable}_{season}.xlsx"
 
 
-def download(variable: str, season: str, *, force: bool = False) -> bytes:
-    """Fetch one DCS workbook, caching it verbatim under ``data/raw/dcs``."""
+def download(variable: str, season: str, *, force: bool = False,
+             offline: bool = False) -> bytes:
+    """Fetch one DCS workbook, caching it verbatim under ``data/raw/dcs``.
+
+    ``offline=True`` never touches the network: a workbook that is not already
+    cached raises :class:`DCSParseError` instead of being downloaded. A
+    reproduction run uses this, so that it rebuilds from exactly the committed
+    raw files rather than from whatever the portal serves on the day - the
+    portal has, for example, started serving the Maha production sheet that was
+    unavailable when the committed results were produced (D-06).
+    """
     path = _cache_path(variable, season)
     if path.exists() and not force:
         return path.read_bytes()
+    if offline:
+        raise DCSParseError(f"{variable}/{season}: not in the raw cache and offline=True")
 
     url = BASE_URL + SOURCES[variable][season]
     retries = CFG["power_api"]["retries"]
@@ -286,18 +297,24 @@ def parse_sheet(content: bytes, variable: str, season: str) -> pd.DataFrame:
     return frame
 
 
-def collect_all(*, force: bool = False, verbose: bool = True) -> pd.DataFrame:
-    """Download and parse all eight workbooks into one long frame."""
+def collect_all(*, force: bool = False, offline: bool = False,
+                verbose: bool = True) -> pd.DataFrame:
+    """Download and parse all eight workbooks into one long frame.
+
+    With ``offline=True`` only cached workbooks are read (see :func:`download`).
+    """
     frames = []
     for variable, seasons in SOURCES.items():
         for season in seasons:
             try:
-                frame = parse_sheet(download(variable, season, force=force), variable, season)
+                content = download(variable, season, force=force, offline=offline)
+                frame = parse_sheet(content, variable, season)
             except DCSParseError:
                 if variable not in OPTIONAL_VARIABLES:
                     raise
                 if verbose:
-                    print(f"  {variable:<18} {season:<5} UNAVAILABLE at source - skipped (see D-06)")
+                    reason = "not in the raw cache" if offline else "UNAVAILABLE at source"
+                    print(f"  {variable:<18} {season:<5} {reason} - skipped (see D-06)")
                 continue
 
             frames.append(frame)

@@ -112,7 +112,7 @@ not up: the districts overlap only **28 distinct cells** in total, and cells
 shared between neighbours are downloaded once rather than repeatedly.
 
 **Rejected.** Nudging colliding centroids into separate cells — that
-manufactures difference rather than measuring it, and would not survive a viva.
+manufactures difference rather than measuring it, and would not withstand scrutiny.
 
 **Limitation still to report.** ~55 km cells cannot represent within-district
 climatic variation in Nuwara Eliya, Badulla or Ratnapura faithfully. Area
@@ -179,7 +179,7 @@ constant across five decades:
 So the two published series are internally inconsistent by a consistent ~13%,
 implying an undocumented conversion factor of ≈0.88 applied somewhere between
 the crop-cutting yield estimate and the published production figure. This is a
-genuine finding about official data, cheap to state, and exactly the kind of
+genuine finding about official data, and falls within the
 "document failures and trade-offs" material the Student Guide asks for.
 
 **Rejected.** Reconstructing Maha production as `extent × yield × 0.88`. That
@@ -251,7 +251,7 @@ a single exogenous event.
    2017–2020) and treat 2021–2025 as a separate **stress-test case study**. Gives
    a clean primary evaluation *and* a strong discussion chapter on model
    behaviour under structural break.
-2. Keep 2021–2025 as the test set and report honestly that it is shock-dominated.
+2. Keep 2021–2025 as the test set and report explicitly that it is shock-dominated.
 3. Add a post-2021 policy indicator feature. Legitimate for 2022 onward (the ban
    was public knowledge by then) but cannot help 2021 itself, and risks looking
    like fitting the answer.
@@ -301,8 +301,8 @@ were held out. Rolling-origin backtesting retrains at every origin year from
 1995, giving **26 independent out-of-sample tests** instead of one.
 
 **What changed — RQ2.** On the single window, weather appeared to help slightly
-(5 of 6 model-scenario combinations, median +1.4%). Across 26 origins it does
-not:
+(5 of 6 model-scenario combinations, median +1.4%; re-run on 2026-11-28 on the
+current panel, 6 of 6, median +3.1%). Across 26 origins it does not:
 
 | Model | Mean MAE change from adding weather | 95% CI | Win rate |
 |---|---:|---|---:|
@@ -342,7 +342,7 @@ context, without weather**. Neither tree model beats a 3-season moving average.
 **Interpretation.** Once previous yield is conditioned on, the residual signal
 is close to linear and small; roughly 1,600 training rows do not justify the
 flexibility of a tree ensemble. This is a finding, not a failure - and it is
-the kind of result a single split would have hidden.
+a result that a single split would have hidden.
 
 **Disclosed limitation.** Hyperparameters were selected once on 2013-2016 and
 reused at every origin rather than re-tuned per origin, so for pre-2017 origins
@@ -389,6 +389,19 @@ rainfall × irrigation-share interactions. 30 features against the original 14.
 | agriculture only | **318.1** | 344.4 | 342.4 |
 | + basic weather | 325.4 | 342.8 | 343.9 |
 | + enriched weather | 329.1 | 347.1 | 345.7 |
+
+*Re-run on 2026-11-28* with the current pipeline (CHIRPS rainfall, D-16; the
+D-21 exclusions), paired by origin against agriculture only:
+
+| Feature set | Linear Regression | XGBoost | Random Forest |
+|---|---:|---:|---:|
+| agriculture only | **320.1** | 353.8 | 337.2 |
+| + basic weather | 322.6 (+2.5, ns) | 350.3 (−3.6, ns) | 336.2 (−1.1, ns) |
+| + enriched weather | 320.5 (+0.3, ns) | 343.3 (−10.5, ns) | 337.6 (+0.3, ns) |
+
+The conclusion is unchanged: no weather variant improves any model
+significantly. The largest movement, enriched weather for XGBoost, has a 95%
+interval of [−29.1, +7.9].
 
 **Step 4 — the reconciliation.** Regressing the residuals on all weather
 features gives an in-sample R² of **0.065** but a 5-fold cross-validated R² of
@@ -438,7 +451,7 @@ the wet zone by 31%, retaining only ~25% of the true spatial range). CHIRPS is
 gauge-corrected and fine-grained enough to resolve districts individually
 rather than merging six groups of them into shared cells.
 
-**Honest expectation.** It should improve the *rainfall* features materially.
+**Expected effect.** It should improve the *rainfall* features materially.
 It will not change the other two constraints — irrigation buffering, and lagged
 yield already encoding climate — so the realistic outcome is weather moving
 from "no measurable benefit" to "a small measurable benefit", not to a dominant
@@ -467,6 +480,21 @@ available history:
 Every restriction makes prediction worse, and the more history removed the
 worse it gets. Post-2009-only degrades Linear Regression by **149.7 kg/ha —
 a 47% increase in error** — and wins in **zero** of the origins tested.
+
+*Re-run on 2026-11-28* with the current pipeline. Because post-war training
+can only be tested from 2013, every comparison below is paired on the 7 origins
+all five policies share:
+
+| Training policy | Linear Regression | XGBoost | Win rate (LR) |
+|---|---:|---:|---:|
+| last 20 years | +8.3 | +1.3 | 57% |
+| last 15 years | **+34.4** significant | +13.5 | 29% |
+| last 10 years | **+104.1** significant | **+40.7** significant | 0% |
+| post-war only (2009+) | **+340.8** significant | **+53.5** significant | **0%** |
+
+The conclusion is unchanged: removing history makes prediction worse, and the
+more is removed the worse it gets. Only the 20-year restriction is
+indistinguishable from training on everything.
 
 **Why.** The binding constraint is sample size, not data relevance. Post-2009
 leaves ~388 training rows against ~1,184 with full history, and only 7 origins
@@ -541,7 +569,7 @@ levels and then extrapolated into a higher-yield regime; removing it costs
 irreducible from yield history alone.
 
 **Decision.** Keep the more accurate absolute-level parameterisation and report
-the bias as a quantified limitation, with the decomposition above. The honest
+the bias as a quantified limitation, with the decomposition above. The accurate
 statement is that the model is **conservative during growth phases**, and the
 size of that conservatism is measured rather than hidden.
 
@@ -661,7 +689,7 @@ project, and still straddling zero.
 
 **The resolution.** Weather is not irrelevant to paddy yield, and this project
 should not claim it is. What the evidence supports is narrower and more
-interesting:
+specific:
 
 > The weather that most affects Sri Lankan paddy yield is rain during the
 > ripening and harvest quarter. For a mid-season forecast issued on 31 December,
@@ -714,8 +742,8 @@ The ensemble still beats the baseline significantly (−23.8 kg/ha, CI [−36.0,
 adjacent season little independent information to leak.
 
 **Guarded.** `tests/test_no_leakage.py` now pins the predecessor relationship
-against a hand-built calendar and asserts that a gap yields NaN. This is the
-kind of defect the leakage suite exists for, and it should have been caught when
+against a hand-built calendar and asserts that a gap yields NaN. This is
+precisely the class of defect the leakage suite exists for, and it should have been caught when
 the feature was written rather than on a later review.
 
 ---
@@ -761,8 +789,8 @@ validated. Sweeping it from 2 months to the full 6-month season:
 | 6 months (full season) | 310.78 | 310.85 |
 
 Every difference is within ±2 kg/ha and non-significant. **Waiting longer to
-forecast buys nothing** - which is a genuinely useful operational result, not
-just a null. A forecast issued two months into the season is as accurate as one
+forecast buys nothing** - which is a useful operational result, not
+merely a null. A forecast issued two months into the season is as accurate as one
 issued after harvest, so the system can be deployed at the earliest point the
 lagged agricultural data allows. It also corroborates D-17: the late-season rain
 that carries the real weather signal is too weak, once yield history is
@@ -840,7 +868,7 @@ Jaffna is absent: it has no published Yala 2025 yield to anchor on, which is the
 same sparse-record problem documented throughout for conflict-affected
 districts.
 
-**What this changes in how the project is described.** The honest framing is now
+**What this changes in how the project is described.** The accurate framing is now
 two-part, and both parts matter:
 
 > Backtesting over 26 origins measures how accurate the system is. The live
@@ -856,9 +884,9 @@ known season is the product.
 
 ## D-21 — Outlier removal: genuine extremes stay, unmeasured records go
 
-The question asked was direct: remove the outliers that have no real meaning,
-because the goal is the best achievable accuracy rather than a defence of
-method. Answering it properly meant separating two things that both look like
+The question addressed here is whether outliers without real meaning should be
+removed, given that the goal is the best achievable accuracy rather than a
+defence of method. Answering it properly meant separating two things that both look like
 "outliers" in a boxplot but are opposites.
 
 **Genuine extremes are real agronomy and must stay.** Hambantota's yields sit
@@ -882,7 +910,7 @@ Twenty-six rows in total, about 1% of the panel. They are flagged in
 the panel rather than deleted, so they remain visible in coverage reporting,
 and excluded in `build_modelling_frame`.
 
-**The 2021 fertiliser ban was raised as an example, and it was already handled.**
+**The 2021 fertiliser ban is a candidate example, and it was already handled.**
 The April 2021 agrochemical import ban cut yields sharply and is genuinely
 anomalous. But it is not in the headline result: the rolling-origin backtest
 runs origins 1995-2020, and a check confirmed `rows from 2021+ in the headline
@@ -900,16 +928,16 @@ drop negligible extent (<100 ha)            6   305.88   421.12   0.722   91.51
 drop all three                             23   305.04   419.16   0.724   91.52
 ```
 
-Every difference is inside the noise band. Adopted anyway, and excluded from
-*evaluation* as well as training, on a stronger argument than accuracy:
+Every difference is inside the noise band. The exclusion was nevertheless
+adopted, and applied to *evaluation* as well as training, on a stronger argument than accuracy:
 scoring a forecast against a carried-forward figure is scoring it against a
-number nobody measured. The full-exclusion headline is MAE **306.31** — very
+number that was never measured. The full-exclusion headline is MAE **306.31** — very
 slightly worse than the 306.08 before cleaning, and that direction is the
 point. Carried-forward rows are trivially easy, because persistence predicts
-them exactly; removing them makes the remaining test harder and more honest.
+them exactly; removing them makes the remaining test harder and more representative.
 The baseline moves with the model, so skill is unchanged at **7.3%**.
 
-**The honest conclusion:** there was no accuracy hiding in the outliers. The
+**Conclusion:** there was no accuracy hiding in the outliers. The
 data is clean because DCS is a competent statistical office, and the error that
 remains is the genuine year-to-year unpredictability of paddy (D-15), not
 contamination.
@@ -918,9 +946,8 @@ contamination.
 
 ## D-22 — The horizon extends to three years, with measured rather than assumed degradation
 
-The system previously forecast one to two seasons ahead and stopped. The
-objection was reasonable: a real forecast looks further than the next six
-months.
+The system previously forecast one to two seasons ahead and stopped. A
+practical forecast is expected to look further than the next six months.
 
 **What limits the horizon.** Each forecast needs an anchor — the previous
 same-season yield. Beyond the last published season there is none, so the chain
@@ -941,7 +968,7 @@ forecasting, and it compounds error. The question is how fast.
 Degradation is gradual, not catastrophic: three years out costs 1.5 percentage
 points of accuracy. The reason is that yield is dominated by a district's own
 slow-moving level and trend, both of which survive chaining; what is lost is the
-year-specific shock, which was never predictable anyway.
+year-specific shock, which was never predictable in the first place.
 
 **Cut at six seasons (three years).** Beyond that the chain is untested, and
 quoting an unmeasured number would be the exact failure this project criticises
@@ -960,8 +987,8 @@ its own measured accuracy rather than inheriting the headline figure.
   Maha 2028  4,601 kg/ha  25 districts   expected MAE ~373   acc ~90.1%
 ```
 
-**Literature comparison, since the same request asked what others do.** Three
-findings, and one of them changed nothing but is worth recording:
+**Literature comparison.** Three findings, one of which changed nothing but is
+recorded for completeness:
 
 *A Bangladesh national-production study* (1970-2022, 52 years) reports R² =
 0.964 using only three weather predictors and no lagged yield. The number is
@@ -986,7 +1013,7 @@ alternatives were tried on equal terms. The ensemble won.
 
 ## D-23 — Twelve further model families tried; none beats the ensemble, and one comparison was wrong
 
-The instruction was to fit other suitable models and check the measurements.
+The aim was to fit further suitable models and re-check the measurements.
 `src/models/search.py` already covered sixteen estimators, so this looked beyond that
 set rather than re-tuning inside it. Everything below runs on the identical
 rolling-origin protocol, origins 1995-2020, paired by origin, in
@@ -1098,7 +1125,7 @@ a coin flip, binomial p = 1.00.
 ### Conclusion
 
 Twelve further model families, four ensemble-construction strategies and 22
-combinations produce no improvement that survives honest selection. Taken with
+combinations produce no improvement that survives unbiased selection. Taken with
 the oracle bound in `src/evaluation/ceiling.py` - a predictor handed the true yields of all
 24 *other* districts in the same season achieves MAE 307.1, against this
 system's 305-306 using no future information - the conclusion is not that the
@@ -1113,17 +1140,17 @@ The deployed four-member ensemble stands unchanged.
 ## D-24 — The horizon extends to six years, and the reason it stops there changed
 
 The horizon was capped at six seasons because that was as far as degradation
-had been measured. The question "why not further?" exposed a weaker answer than
-it looked: the cap was a property of the *experiment*, not of the forecast. So
+had been measured. Examining why it should not extend further exposed a weaker
+justification than it appeared: the cap was a property of the *experiment*, not of the forecast. So
 the experiment was rebuilt, extended, and committed as `src/evaluation/horizon.py` —
 it had previously been run ad hoc, which meant the published horizon rested on
-numbers nobody could reproduce.
+numbers that could not be reproduced.
 
 ### Two flaws in the original measurement
 
 **The origin sets were unbalanced.** Letting every step draw on all available
 origins means step 1 is measured on 23 origins and step 12 on 18, so part of
-the degradation curve is just a change in which years each step happened to
+the degradation curve is merely a change in which years each step happened to
 see. Only origins that can reach the *full* horizon are now used — 1998-2015,
 18 origins, identical for every step — and an assertion enforces it. This is
 the same comparability trap found in D-23.
@@ -1207,7 +1234,7 @@ basis, and the true limit — which does exist — is established below.
 
 ## D-25 — The horizon is eight years, and the limit is skill rather than data
 
-"Why stop at 2031?" had no good answer. The cap was where the measurement had
+There was no strong justification for stopping at 2031. The cap was where the measurement had
 been pointed, and D-24's justification for not going further was arithmetically
 wrong. So the study was extended to twenty seasons — ten years — and the real
 boundary looked for.
@@ -1270,7 +1297,7 @@ Nineteen origins, 1995-2013, every step on the same set.
 | 15 | 7.5 | Yala | 458.0 | 88.32% | | 16 | 8.0 | Maha | 479.9 | 87.82% |
 
 Eight years of recursive chaining costs 4.4 percentage points of accuracy and
-roughly 75% more error. R² falls from 0.74 to 0.39, which is the more honest
+roughly 75% more error. R² falls from 0.74 to 0.39, which is the more informative
 warning: at eight years the forecast is mostly this district's level and trend
 carried forward, and very little about the specific season.
 
@@ -1287,9 +1314,9 @@ now requires a clear overall decline and permits reversals under 0.25 points.
 
 ## D-26 — Weather's value is in the tails, and more weather makes the tails worse
 
-Challenged directly: weather is crucial to paddy yield, so a finding that it
-adds nothing must be wrong somewhere. The challenge was right, and the error
-was not where either of us expected.
+Weather is agronomically crucial to paddy yield, so a finding that it adds
+nothing warranted re-examination. The re-examination found an error, though
+not where it had been expected.
 
 ### The statistic was right; the test was wrong
 
@@ -1367,7 +1394,7 @@ the model extrapolates — and extrapolation error is worst precisely where the
 inputs are most extreme. That is why adding weather hurts most in the seasons
 where weather matters most.
 
-So the honest statement is not "weather carries no information". It is
+The supported statement is therefore not "weather carries no information". It is
 **"38 raw weather columns on 1,000 rows is the wrong way to use the information
 weather carries"** — which is a different claim, and a testable one. The next
 step it implies is fewer, better-shaped features: deviations from each
@@ -1383,8 +1410,8 @@ absolute levels.
   seasons by 1.0 kg/ha, CI [−8.9, +5.7] — not significant, and removing a
   source on a non-significant difference would be the same error in reverse.
 - **What changes is the project's account of weather**, which is now specific at
-  three levels rather than a shrug: local weather observable at the cut-off adds
-  nothing significant to mean accuracy (D-16, D-17); weather matters enormously
+  three levels rather than left unexplained: local weather observable at the cut-off adds
+  nothing significant to mean accuracy (D-16, D-17); weather matters substantially
   in the tails, where error rises by half, but the damaging part falls *after*
   the cut-off; and the obvious structural fix makes the tails worse, for a
   reason that points at feature representation rather than at weather itself.
@@ -1486,9 +1513,9 @@ where a reader most needed it. Now read per step from
 
 ## D-28 — The published horizon is four years; the measured one stays eight
 
-Challenged directly: if we cannot predict accurately beyond a couple of years,
-what is the point of publishing further? The challenge was right, and D-27 gives
-the number that settles it.
+If accurate prediction is not possible beyond a couple of years, publishing
+further is difficult to justify. The objection is valid, and D-27 provides the
+number that settles it.
 
 **Two limits, and they answer different questions.**
 
@@ -1499,8 +1526,8 @@ the number that settles it.
 
 Skill persists for all sixteen steps — every four-step block is significant at
 10.6–12.5%. But skill was the wrong binding constraint. The tighter one is
-whether we can state *how uncertain a particular forecast is*, and past step 8
-we cannot: the interval claims 80% and delivers 61–69%.
+whether the system can state *how uncertain a particular forecast is*, and past
+step 8 it cannot: the interval claims 80% and delivers 61–69%.
 
 Publishing a number whose stated range is wrong that often is not made
 acceptable by a caption. So the product stops at four years and the longer
@@ -1525,7 +1552,7 @@ real-time coverage.
 
 There is deliberately no third band. A "trend projection" label on a number
 whose interval covers the truth half the time would be presentation standing in
-for honesty; those seasons are simply not offered.
+for accuracy; those seasons are simply not offered.
 
 The accuracy metric no longer carries a `±` figure, since that is what a reader
 was mistaking for a range. It states the typical error; the range is the
@@ -1571,7 +1598,7 @@ October–December and **drier January–March** to Sri Lanka — and drier
 January–March is precisely the benign direction for the ripening quarter that
 D-17 found to be harmful when wet.
 
-Our own 26 origins are consistent with this and were inspected before writing
+The project's own 26 origins are consistent with this and were inspected before writing
 this entry, so they are stated as motivation rather than as a result: grouping by
 standard ONI phase, Maha bias swings 142 kg/ha between El Niño (under-forecasts
 by 111) and La Niña (over-forecasts by 31). Absolute error is *not* elevated in
@@ -1650,7 +1677,7 @@ future researcher to know than a vague statement that weather is hard.
 
 It would also close the accuracy question with a measured bound rather than an
 opinion, and leave the project's remaining work — calibrated intervals, the
-four-year publication cap, the unusual-season warning — resting on honesty about
+four-year publication cap, the unusual-season warning — resting on a transparent account of
 uncertainty rather than on a hoped-for gain.
 
 ### Gate result — PASS, and by a wide margin
@@ -1750,7 +1777,7 @@ to the forecast rather than only to its warning. Whether it is a real route is
 link 3's question, tested in the next section — and the answer there is no.
 D-16 and D-17 stand unchanged either way: local weather observable at the
 cut-off still adds nothing significant. What the gate establishes is narrower
-and worth stating exactly: a **climate index** observable at the cut-off does
+and is stated precisely here: a **climate index** observable at the cut-off does
 see the part of the season that local weather cannot.
 
 ---
@@ -1766,41 +1793,42 @@ the feature set the deployed ensemble's weather member uses today. Tables in
 
 | Model | A0 agriculture only | A1 + weather (control) | A2 + enso, no weather | A3 + weather + enso |
 |---|---|---|---|---|
-| ENSEMBLE | 306.87 | **306.31** | **305.22** | 306.24 |
-| huber | 314.97 | 319.20 | 314.53 | 315.24 |
-| bayesian_ridge | 312.50 | 314.60 | 313.57 | 313.63 |
-| xgboost_mae | 315.91 | 314.86 | 314.20 | 315.20 |
-| lightgbm_mae | 315.83 | 317.20 | **311.01** | 315.26 |
+| ENSEMBLE | 306.87 | **306.31** | **305.67** | 306.78 |
+| huber | 314.97 | 319.20 | 316.33 | 318.57 |
+| bayesian_ridge | 312.50 | 314.60 | 314.12 | 314.12 |
+| xgboost_mae | 315.91 | 314.86 | 313.86 | 315.25 |
+| lightgbm_mae | 315.83 | 317.20 | **312.44** | 317.84 |
 
 **The two pre-registered comparisons, A3 against A1, paired by origin:**
 
 | Model | ΔMAE | 95% CI | Significant |
 |---|---|---|---|
-| lightgbm_mae (the weather-carrying member) | −1.85 | [−7.68, +3.77] | no |
-| ENSEMBLE (what the system would deploy) | −0.04 | [−1.52, +1.47] | no |
+| lightgbm_mae (the weather-carrying member) | +0.74 | [−5.05, +6.56] | no |
+| ENSEMBLE (what the system would deploy) | +0.51 | [−1.00, +1.99] | no |
 
 **Neither is significant, so per the rules fixed above the deployed ensemble
 does not change.** The gate result stands as a finding about the climate
 system; it did not convert into forecast skill at this sample size.
 
-### Three things in the exploratory rows worth recording
+### Three observations from the exploratory rows
 
-**The direction follows the mechanism.** Every Maha comparison is negative —
-huber −12.64, xgboost −5.68, bayesian_ridge −4.97, lightgbm −0.98 — which is
-the direction the gate predicts, since ENSO sees Maha's ripening quarter at
-r = −0.516. Three of four Yala comparisons are positive, i.e. worse, which is
-also what the gate predicts, since ENSO sees Yala's tail at only −0.141.
-Adding a feature that carries no signal for a season adds noise to it.
+**The direction largely follows the mechanism.** Three of four Maha
+comparisons are negative — huber −7.01, xgboost −6.02, bayesian_ridge −3.86 —
+and lightgbm is effectively zero at +0.65. That is the direction the gate
+predicts, since ENSO sees Maha's ripening quarter at r = −0.516. All four Yala
+comparisons are positive, i.e. worse, which is also what the gate predicts,
+since ENSO sees Yala's tail at only −0.141. Adding a feature that carries no
+signal for a season adds noise to it.
 
-**The only significant result is a harm, and it is in the expected place.**
-xgboost on Yala, +6.83 kg/ha, CI [+1.21, +13.01]. It is exploratory, not
-pre-registered, and it is the strongest evidence in the table that the
-seasonal split matters: the same feature helps Maha directionally and hurts
-Yala measurably.
+**No season-level result is significant.** The largest is a harm in the
+expected place: xgboost on Yala, +7.13 kg/ha, CI [−0.48, +15.90]. An earlier
+run of this ablation, made before the current panel, recorded it as
+significant (+6.83, CI [+1.21, +13.01]); on the current panel the interval just
+includes zero. It is exploratory either way, and is not cited as evidence.
 
-**A2 beats the control for four of five models, and was not the registered
-comparison.** ENSO *replacing* local weather gives ENSEMBLE 305.22 against
-306.31, and lightgbm 311.01 against 317.20 — a 6.2 kg/ha gain in the member
+**A2 beats the control for all five models, and was not the registered
+comparison.** ENSO *replacing* local weather gives ENSEMBLE 305.67 against
+306.31, and lightgbm 312.44 against 317.20 — a 4.8 kg/ha gain in the member
 that actually carries weather. This is noted and explicitly **not** claimed:
 selecting A2 after seeing the table is precisely the behaviour the
 pre-registration exists to prevent, and D-23 records a comparison that went
@@ -1824,10 +1852,11 @@ district-season noise (D-15), which caps what any national index can
 contribute regardless of how real it is.
 
 **The ensemble dilutes it fourfold.** Only one of four equally weighted
-members carries weather, so a 1.85 kg/ha member-level effect arrives as 0.04
+members carries weather, so any member-level effect is divided roughly by four
 at the output. The member row is the sharper test and the ensemble row is what
-the system would actually do — and the gap between them is the clearest
-evidence yet for the dilution problem recorded in D-26.
+the system would actually do. Here the member-level effect is itself null
+(+0.74 kg/ha), so the dilution is not visible in this ablation; D-26 measures
+it directly.
 
 ### What this changes, and what it does not
 
@@ -1836,13 +1865,13 @@ evidence yet for the dilution problem recorded in D-26.
 `"base + expanded + weather"` in `src/models/search.py::feature_sets()`, guarded by
 `test_production_feature_set_stays_free_of_enso`.
 
-**Does change the project's account of weather.** Before this, the honest
-summary was "weather adds nothing measurable and we are not certain why".
+**Does change the project's account of weather.** Before this, the accurate
+summary was "weather adds nothing measurable, for reasons not yet established".
 After it, the account is specific and defensible at three levels:
 
 1. Local weather observable at the cut-off adds nothing significant to mean
    accuracy (D-16, D-17) — confirmed again here by A1 failing to beat A0.
-2. Weather matters enormously in the tails, but the damaging part falls after
+2. Weather matters substantially in the tails, but the damaging part falls after
    the cut-off (D-26).
 3. A climate index observable at the cut-off genuinely *does* see that part —
    r = −0.516, and it survives a one-month publication lag at −0.505 — but the

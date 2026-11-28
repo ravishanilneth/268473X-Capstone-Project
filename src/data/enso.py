@@ -69,7 +69,7 @@ NINA34_URL = "https://psl.noaa.gov/data/correlation/nina34.anom.data"
 MISSING_BELOW = -90.0
 
 # NINO3.4 anomalies have never exceeded roughly 3 degrees. Anything beyond this
-# means the file's layout has changed under us, which should raise rather than
+# means the file's layout has changed upstream, which should raise rather than
 # quietly enter the model.
 PLAUSIBLE_ABS_MAX = 6.0
 
@@ -120,7 +120,7 @@ ENSO_WINDOWS: dict[str, dict[str, list[tuple[int, int]]]] = {
         # the physically meaningful state variable for the preceding event.
         "x_enso_prev_djf": [(-1, 12), (0, 1), (0, 2)],
         # Jan-Mar of the FOLLOWING year: the ripening quarter itself. Illegal
-        # as a feature; this is the thing we are trying to predict.
+        # as a feature; this is the period whose outcome is being predicted.
         "xs_enso_rest": [(1, 1), (1, 2), (1, 3)],
         "xs_enso_season": [(0, 10), (0, 11), (0, 12), (1, 1), (1, 2), (1, 3)],
     },
@@ -221,7 +221,7 @@ def fetch(*, force: bool = False, verbose: bool = True) -> pd.DataFrame:
     endpoint takes no date parameters and serves the whole 1948-present series
     as a single small file, so there is no tail to request: the only saving
     available is skipping the download when the cached copy is already current.
-    Said plainly rather than dressed up as chunking.
+    This is stated explicitly rather than presented as chunking.
     """
     path = _cache_path()
     if path.exists() and not force:

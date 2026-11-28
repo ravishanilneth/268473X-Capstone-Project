@@ -33,7 +33,7 @@ def _members(n_origins: int = 14) -> dict:
 
 
 def test_fitted_weights_never_see_the_origin_they_score():
-    """The whole point of the nested design: weights come from the past only."""
+    """The purpose of the nested design: weights come from the past only."""
     members = _members()
     comparison = nested_weight_test(members)
     weights = comparison.attrs["weights"]

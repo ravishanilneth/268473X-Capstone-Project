@@ -13,7 +13,7 @@ and a planner needs both:
   forecasts.
 * **District forecast** — the fine-grained output, with the ensemble's own
   members shown so a reader can see how much they agree. Disagreement between
-  members is the most honest uncertainty signal available here.
+  members is the most direct uncertainty signal available here.
 
 Only unpublished seasons are offered. A yield the Department of Census and
 Statistics has already published is a matter of public record that anyone can
@@ -364,7 +364,7 @@ def band_banner(band: str, seasons_ahead: int) -> None:
     output are different claims, and presenting them identically invites a
     reader to trust them equally. Anything beyond the published horizon is a
     third kind - measured, but with no interval that holds up in real time -
-    and is not offered at all rather than being labelled and shown anyway.
+    and is not offered at all rather than being labelled and shown regardless.
     """
     years = seasons_ahead / 2
     if band == "Forecast":
@@ -577,7 +577,7 @@ def district_tab() -> None:
 
     left, middle, right = st.columns([1, 1, 1])
     # All three start empty. Kurunegala was previously pre-selected, which
-    # amounted to the app answering a question nobody had asked.
+    # amounted to the app answering a question that had not been asked.
     district = left.selectbox(
         "District", sorted(DISTRICT_NAMES), index=None, key="dis_district",
         placeholder="Select a district")
@@ -908,7 +908,7 @@ def out_of_range_warnings(row: pd.Series, frame: pd.DataFrame) -> list[str]:
     """Flag inputs outside the range the model was trained on.
 
     A model asked to predict from inputs it has never seen is extrapolating,
-    and the user deserves to be told rather than handed a confident number.
+    and the user is told so rather than handed a confident number.
     """
     messages = []
     for column, (label, unit, *_rest) in EDITABLE.items():
@@ -1013,7 +1013,7 @@ def about_tab() -> None:
         "system would have said at that season's cut-off, from an ensemble "
         "retrained on data strictly earlier. Every figure in the accuracy table "
         "above is built from exactly these predictions. Selecting **2026 or later** "
-        "gives a *forecast* whose outcome nobody knows yet. The app never "
+        "gives a *forecast* whose outcome is not yet known. The app never "
         "re-predicts a past season with the current model, because a model that "
         "has already seen a season is not forecasting it."
     )
@@ -1025,7 +1025,7 @@ def about_tab() -> None:
         "for Yala. It uses previous seasons' yields and extents, the weather "
         "observed up to that date, and fixed district characteristics: climate "
         "zone and major-irrigation share. It does **not** use the current "
-        "season's harvested extent, which nobody knows until the season ends."
+        "season's harvested extent, which is not known until the season ends."
     )
 
     st.markdown("##### What it is not")

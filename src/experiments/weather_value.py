@@ -68,7 +68,7 @@ MILD_Z = 1.0
 # Features worth reporting on. The x_ block is knowable at the cut-off; the xs_
 # block covers the whole season and is knowable only afterwards. Keeping them
 # side by side is the point: it separates "weather explains the error" from
-# "weather could have warned us".
+# "weather could have provided advance warning".
 KNOWABLE = ["x_rain_total", "x_rain_days", "x_max_dry_spell", "x_heavy_rain_days",
             "x_heat_stress_days", "x_temp_max", "x_rain_max_daily"]
 UNKNOWABLE = ["xs_rain_total", "xs_rain_late", "xs_max_dry_spell",
@@ -323,7 +323,7 @@ def ensemble_variants():
                    for label, set_name, mode, est in base]
         variants.append((f"{len(promoted)} of 4 carry weather", members))
 
-    # The floor: nobody gets weather. Answers "is the one weather member
+    # The floor: no member receives weather. Answers "is the one weather member
     # earning its place at all?", which is the other half of the question.
     stripped = [(label, "base + expanded lags" if set_name == WEATHER_SET else set_name,
                  mode, est) for label, set_name, mode, est in base]

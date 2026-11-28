@@ -16,7 +16,7 @@ paddypredict/
 │   │   ├── chirps/         25 district rainfall series
 │   │   └── enso/           NOAA NINO3.4 monthly anomaly
 │   ├── external/           boundary and agro-ecological polygons
-│   ├── interim/            joined panels, daily weather  (not committed)
+│   ├── interim/            joined panels, daily weather  (rebuilt offline; 3 small tables committed)
 │   └── processed/          the modelling frame
 │
 ├── notebooks/              the analysis narrative, 01-09
@@ -24,8 +24,8 @@ paddypredict/
 ├── app/                    the Streamlit interface
 ├── models/                 the deployed ensemble
 ├── reports/{figures,tables}/
-├── docs/                   decision log, milestone documents, demo script
-└── tests/                  176 tests, mirroring the src/ grouping
+├── docs/                   decision log, project structure
+└── tests/                  179 tests, mirroring the src/ grouping
 ```
 
 ## `src/` — grouped by what the code does to the data
@@ -58,7 +58,7 @@ src/
 └── visualization/     style, eda, architecture
 ```
 
-**`experiments/` is the group worth explaining.** These modules are not part of
+**`experiments/` requires explanation.** These modules are not part of
 the pipeline. Each one answered a question that shaped a decision — does
 weather help, does ENSO help, would a different model family do better — and
 each is kept because the answer is a result. `weather_value.py` and
@@ -101,13 +101,21 @@ level down silently breaks every path in the project — a test asserts
 the two public entry points: they compose the subpackages rather than belonging
 to any one of them.
 
-**`data/interim/` is not committed, but `data/raw/` and `models/` are.** The raw
-sheets and the weather cache are small, static, public-domain records, and
+**`data/raw/` and `models/` are committed; `data/interim/` mostly is not.** The
+raw sheets and the weather cache are small, static, public-domain records, and
 committing them is what makes the reproducibility claim truthful — a clean
 clone reproduces every reported number without re-scraping a government portal
-that may reorganise its URLs. The interim panels are derived from them offline
-with no network access, so committing those as well would only bloat the
-repository.
+that may reorganise its URLs. `python run_all.py` rebuilds every interim table
+from them **offline**: it reads only the committed raw files and never
+refreshes a cache, so the portals serving newer data cannot change the result.
+Only `--force` goes to the network.
+
+Three small interim tables are the exception and *are* committed —
+`integrated_panel.csv`, `weather_features.csv` and `enso_seasonal.csv`, about
+3.3 MB together — because the app, `src/forecast.py` and the tests read them at
+runtime. Without them a clean clone fails its own tests and the deployed app
+crashes on startup. The large daily caches (`weather_daily.csv`,
+`chirps_daily.csv`) stay out of the repository.
 
 The deployed ensemble *is* committed and must be: Streamlit Community Cloud
 deploys straight from the repository and the app loads that file at startup, so

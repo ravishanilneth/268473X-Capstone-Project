@@ -47,7 +47,7 @@ def test_the_published_horizon_is_derived_from_interval_coverage():
     """Recompute the cap from the artefact and assert the constant matches.
 
     Guards against the cap being typed in later, which is the failure this
-    project criticises elsewhere: a number nobody can reproduce.
+    project criticises elsewhere: a number that cannot be reproduced.
     """
     import pandas as pd
 

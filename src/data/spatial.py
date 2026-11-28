@@ -12,7 +12,7 @@ weather:
     Kandy + Matale, Kegalle + Nuwara Eliya, Mullaitivu + Vavuniya
 
 Twenty-five districts collapsed to eighteen distinct series. Ampara is coastal
-dry zone and Badulla is highland, so that is not a limitation worth a footnote -
+dry zone and Badulla is highland, so that is not a minor limitation -
 it is a defect that would suppress exactly the weather signal RQ2 exists to
 test.
 
