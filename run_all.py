@@ -30,7 +30,7 @@
            10. Experiments behind the recorded decisions
                (D-23 only with --with-slow-experiments)
                     |
-           11. Architecture figures
+           11. Architecture figure
                     |
            12. Model search  (only with --with-search)
 
@@ -349,10 +349,9 @@ def experiments(include_slow: bool) -> None:
 
 
 def figures() -> None:
-    stage(11, "System architecture figures")
-    from src.visualization import architecture, system_architecture
+    stage(11, "System architecture figure")
+    from src.visualization import system_architecture
 
-    run_step("figure 12 (src.visualization.architecture)", architecture.build)
     run_step("figure 13 (src.visualization.system_architecture)", system_architecture.build)
 
 
