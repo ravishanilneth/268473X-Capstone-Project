@@ -16,7 +16,7 @@ paddypredict/
 │   │   ├── chirps/         25 district rainfall series
 │   │   └── enso/           NOAA NINO3.4 monthly anomaly
 │   ├── external/           boundary and agro-ecological polygons
-│   ├── interim/            joined panels, daily weather  (rebuilt offline; 3 small tables committed)
+│   ├── interim/            joined panels, daily weather  (rebuilt by run_all.py; 3 small tables committed)
 │   └── processed/          the modelling frame
 │
 ├── notebooks/              the analysis narrative, 01-09
@@ -106,7 +106,7 @@ raw sheets and the weather cache are small, static, public-domain records, and
 committing them is what makes the reproducibility claim truthful — a clean
 clone reproduces every reported number without re-scraping a government portal
 that may reorganise its URLs. `python run_all.py` rebuilds every interim table
-from them **offline**: it reads only the committed raw files and never
+from them: it reads only the committed raw files and never
 refreshes a cache, so the portals serving newer data cannot change the result.
 Only `--force` goes to the network.
 

@@ -19,7 +19,7 @@ Thumbs.db
 scratch/
 *.log
 
-# Derived, and rebuilt offline from data/raw/ by `python run_all.py` with no
+# Derived, and rebuilt from data/raw/ by `python run_all.py` with no
 # network access. The large daily caches stay out of the repository.
 #
 # Three small tables ARE tracked (~3.3MB together), because the deployed app,

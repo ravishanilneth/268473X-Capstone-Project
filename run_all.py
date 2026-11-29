@@ -30,7 +30,7 @@
            10. Experiments behind the recorded decisions
                (D-23 only with --with-slow-experiments)
                     |
-           11. Architecture figure
+           11. Architecture figures
                     |
            12. Model search  (only with --with-search)
 
@@ -54,7 +54,7 @@ not raise on it.
 
 Usage::
 
-    python run_all.py                    # full pipeline, offline, from the committed data/raw
+    python run_all.py                    # full pipeline from the committed data/raw
     python run_all.py --skip-collection  # reuse existing data/interim tables (faster)
     python run_all.py --core-only        # stop after the headline comparison (stages 1-7)
     python run_all.py --with-search      # also re-run the 35-minute model search
@@ -101,7 +101,7 @@ def collect(force: bool) -> None:
     from src.data.power import build_district_weather
 
     bullet("mode: " + ("re-downloading every source (--force)" if force
-                       else "offline - rebuilding from the committed raw cache"))
+                       else "rebuilding from the committed raw cache"))
     bullet("DCS paddy statistics: 7 workbooks (yield / sown / harvested extent x "
            "Maha & Yala, plus Yala production)")
     long_form = dcs.collect_all(force=force, offline=not force, verbose=False)
@@ -349,10 +349,11 @@ def experiments(include_slow: bool) -> None:
 
 
 def figures() -> None:
-    stage(11, "System architecture figure")
-    from src.visualization import architecture
+    stage(11, "System architecture figures")
+    from src.visualization import architecture, system_architecture
 
     run_step("figure 12 (src.visualization.architecture)", architecture.build)
+    run_step("figure 13 (src.visualization.system_architecture)", system_architecture.build)
 
 
 def model_search() -> None:

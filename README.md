@@ -125,7 +125,7 @@ notebooks/       the analysis narrative, 01-09
 src/             data/ features/ models/ evaluation/ experiments/ visualization/
 app/             the Streamlit application
 models/          the deployed ensemble
-reports/         11 figures, 76 tables
+reports/         12 figures, 76 tables
 docs/            decision log, project structure
 tests/           179 tests, including the leakage guard
 run_all.py       reproduces the pipeline end to end
@@ -145,7 +145,7 @@ pip install -r requirements.txt
 ## Running it
 
 ```bash
-python run_all.py                        # whole pipeline, offline, from committed data/raw
+python run_all.py                        # whole pipeline, from committed data/raw
 python run_all.py --skip-collection      # same, reusing existing data/interim tables
 python run_all.py --core-only            # data, features, EDA and headline comparison only
 python run_all.py --with-search          # also re-run the model search (about 35 minutes)
@@ -174,3 +174,4 @@ jupyter nbconvert --execute --inplace notebooks/0*.ipynb
 | [`docs/STRUCTURE.md`](docs/STRUCTURE.md) | What lives where, and why |
 | [`data/README.md`](data/README.md) | Per-file provenance and source hazards |
 | [`reports/figures/fig12_architecture.png`](reports/figures/fig12_architecture.png) | System architecture |
+| [`reports/figures/fig13_system_architecture.png`](reports/figures/fig13_system_architecture.png) | System architecture, component view |
