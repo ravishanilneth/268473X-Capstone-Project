@@ -35,14 +35,6 @@ for Yala), using only what was knowable at that moment.
 | **Deployment** | Streamlit application |
 | **External LLM APIs** | **None** |
 
-## Research questions
-
-1. **RQ1** — How accurately can paddy yield be forecast at district and
-   national level using historical agricultural data?
-2. **RQ2** — Does incorporating seasonal weather improve on a historical-yield
-   baseline?
-3. **RQ3** — Which agricultural and weather features contribute most?
-
 ## Data sources
 
 | Source | Provides | Coverage |
