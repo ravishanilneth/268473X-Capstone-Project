@@ -2,7 +2,7 @@
 
 **An Explainable Machine Learning System for Forecasting Paddy Yield in Sri Lanka at District and National Level, from Historical Agricultural and Climate Records**
 
-CS5998 Capstone Project · MSc Data Science & Artificial Intelligence · Semester 3
+CS5998 Capstone Project - MSc Data Science & Artificial Intelligence - Semester 3
 
 ---
 
