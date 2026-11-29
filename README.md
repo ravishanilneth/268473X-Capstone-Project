@@ -125,7 +125,7 @@ notebooks/       the analysis narrative, 01-09
 src/             data/ features/ models/ evaluation/ experiments/ visualization/
 app/             the Streamlit application
 models/          the deployed ensemble
-reports/         12 figures, 76 tables
+reports/         11 figures, 76 tables
 docs/            decision log, project structure
 tests/           179 tests, including the leakage guard
 run_all.py       reproduces the pipeline end to end
@@ -173,5 +173,4 @@ jupyter nbconvert --execute --inplace notebooks/0*.ipynb
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | 29 recorded decisions, several of them revised by evidence |
 | [`docs/STRUCTURE.md`](docs/STRUCTURE.md) | What lives where, and why |
 | [`data/README.md`](data/README.md) | Per-file provenance and source hazards |
-| [`reports/figures/fig12_architecture.png`](reports/figures/fig12_architecture.png) | System architecture |
 | [`reports/figures/fig13_system_architecture.png`](reports/figures/fig13_system_architecture.png) | System architecture, component view |
