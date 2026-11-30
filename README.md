@@ -40,9 +40,9 @@ for Yala), using only what was knowable at that moment.
 | Source | Provides | Coverage |
 |---|---|---|
 | [Department of Census and Statistics, Sri Lanka](https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics) | Sown extent, harvested extent, average yield, production, by district and season | 1979–2025 |
-| [CHIRPS via ClimateSERV](https://climateserv.servirglobal.net/) | Daily gauge-blended rainfall, ~5 km | 1981 → present |
-| [NASA POWER](https://power.larc.nasa.gov/) | Daily temperature, humidity, soil wetness | 1981 → present |
-| [NOAA PSL](https://psl.noaa.gov/data/correlation/nina34.anom.data) | Monthly NINO3.4 anomaly (ENSO state) | 1948 → present |
+| [CHIRPS via ClimateSERV](https://climateserv.servirglobal.net/) | Daily gauge-blended rainfall, ~5 km | 1981 - present |
+| [NASA POWER](https://power.larc.nasa.gov/) | Daily temperature, humidity, soil wetness | 1981 - present |
+| [NOAA PSL](https://psl.noaa.gov/data/correlation/nina34.anom.data) | Monthly NINO3.4 anomaly (ENSO state) | 1948 - present |
 
 Boundary and agro-ecological polygons in `data/external/` are reference layers,
 not measurements. Nothing comes from Kaggle. Per-file provenance, including the
@@ -122,47 +122,3 @@ docs/            decision log, project structure
 tests/           179 tests, including the leakage guard
 run_all.py       reproduces the pipeline end to end
 ```
-
-[`docs/STRUCTURE.md`](docs/STRUCTURE.md) explains what lives where and why,
-including why `config.py` cannot move.
-
-## Setup
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-pip install -r requirements.txt
-```
-
-## Running it
-
-```bash
-python run_all.py                        # whole pipeline, from committed data/raw
-python run_all.py --skip-collection      # same, reusing existing data/interim tables
-python run_all.py --core-only            # data, features, EDA and headline comparison only
-python run_all.py --with-search          # also re-run the model search (about 35 minutes)
-python run_all.py --with-slow-experiments  # also re-run the D-23 model families (over an hour)
-python -m src.data.audit                 # independent check of the data integration
-python -m src.evaluation.metrics         # every figure quoted above
-python -m src.evaluation.ceiling         # is the remaining error reducible?
-python -m src.forecast                   # the published forecast horizon
-pytest tests/ -q                         # 179 tests
-streamlit run app/streamlit_app.py       # the application
-```
-
-The notebooks are committed **with their outputs**, so they can be read without
-running anything. To regenerate them:
-
-```bash
-python notebooks/_build.py
-jupyter nbconvert --execute --inplace notebooks/0*.ipynb
-```
-
-## Documentation
-
-| | |
-|---|---|
-| [`docs/DECISIONS.md`](docs/DECISIONS.md) | 29 recorded decisions, several of them revised by evidence |
-| [`docs/STRUCTURE.md`](docs/STRUCTURE.md) | What lives where, and why |
-| [`data/README.md`](data/README.md) | Per-file provenance and source hazards |
-| [`reports/figures/fig13_system_architecture.png`](reports/figures/fig13_system_architecture.png) | System architecture, component view |
