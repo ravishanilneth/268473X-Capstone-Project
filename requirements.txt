@@ -1,6 +1,4 @@
 # PaddyPredict runtime dependencies.
-# Versions are left open during development and will be PINNED in Week 11
-# (`pip freeze`) for the Milestone 3 reproducibility checklist.
 
 # Data
 pandas
